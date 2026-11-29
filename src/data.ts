@@ -21,7 +21,6 @@ function createTestPresentation(): Presentation {
 
     presentation = addSlide(presentation, '2')
     let slide2 = presentation.slides[1];
-    slide2 = setSlideBackgroundImage(slide2, 'https://img.magnific.com/free-photo/view-adorable-persian-domestic-cat_23-2151773898.jpg?semt=ais_hybrid&w=740')
     slide2 = addTextObject(
         slide2, 
         '1', 
@@ -65,13 +64,6 @@ function createTestPresentation(): Presentation {
         position: { x: 150, y: 70 },
         size: { width: 100, height: 100 },
         font: { family: 'Arial', size: 24, color: 'white' }}
-    )
-    slide3 = addImageObject(
-        slide3,
-        '2',
-        { src: 'https://img.magnific.com/free-photo/close-up-adorable-kitten-looking-up_23-2150782225.jpg?semt=ais_incoming&w=740&q=80',
-        position: { x: 100, y: 100 },
-        size: { width: 300, height: 300 }}
     )
     
     return { 
