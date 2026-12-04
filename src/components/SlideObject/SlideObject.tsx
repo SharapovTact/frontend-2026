@@ -1,17 +1,18 @@
 import styles from './SlideObject.module.css'
-import { SlideObject } from "../../types/objects"
-import { updateTextContent } from '../../functions/object'
-import { updateActiveSlide } from '../Hooks/useChangeText'
-import { useState } from 'react';
+import { SlideObject } from '../../types/objects'
+import { useAppDispatch } from '../../store/hooks'
+import { updateTextContent } from '../../store/slices/presentationSlice'
+import { useState } from 'react'
 
 type SlideObjectProps = {
     object: SlideObject
     isSelected?: boolean
-    onMouseDown?: (e: React.MouseEvent) => void;
-    onResizeMouseDown?: (e: React.MouseEvent) => void;
+    onMouseDown?: (e: React.MouseEvent) => void
+    onResizeMouseDown?: (e: React.MouseEvent) => void
 }
 
 function SlideObject({ object, isSelected = false, onMouseDown, onResizeMouseDown }: SlideObjectProps) {
+    const dispatch = useAppDispatch()
     const [isEditing, setIsEditing] = useState(false)
 
     const positionStyle: React.CSSProperties = {
@@ -33,7 +34,7 @@ function SlideObject({ object, isSelected = false, onMouseDown, onResizeMouseDow
     const finishEditing = (content: string) => {
         setIsEditing(false)
         if (object.type === 'text' && content !== object.content) {
-            updateActiveSlide((slide) => updateTextContent(slide, object.id, content))
+            dispatch(updateTextContent({ objectId: object.id, content }))
         }
     }
 
@@ -52,7 +53,9 @@ function SlideObject({ object, isSelected = false, onMouseDown, onResizeMouseDow
                         className={styles.textEditor}
                         style={fontStyle}
                         defaultValue={object.content}
-                        onBlur={(e) => finishEditing(e.target.value)}
+                        onBlur={(e) => {
+                            finishEditing(e.target.value)
+                        }}
                         onKeyDown={(e) => {
                             if (e.key === 'Escape') {
                                 e.currentTarget.value = object.content
@@ -85,7 +88,8 @@ function SlideObject({ object, isSelected = false, onMouseDown, onResizeMouseDow
             className={`${styles.wrapper}${isSelected ? ` ${styles.wrapperSelected}` : ''}`}
             style={positionStyle}
             onMouseDown={onMouseDown}
-            onDoubleClick={handleDoubleClick}>
+            onDoubleClick={handleDoubleClick}
+        >
             {renderContent()}
 
             {isSelected && onResizeMouseDown && (

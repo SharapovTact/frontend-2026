@@ -1,17 +1,19 @@
-import type { Presentation } from '../../types/presentation';
-import { createSlide, createTextObject, setPreviewMode } from '../../editor';
-import { usePicture } from '../Hooks/usePicture.tsx';
-import styles from './Toolbar.module.css';
-import { usePdfExport } from '../Hooks/usePdfExport.tsx';
+import type { Presentation } from '../../types/presentation'
+import { useAppDispatch } from '../../store/hooks'
+import { addSlide, addTextObject, setPreviewMode } from '../../store/slices/presentationSlice'
+import { usePicture } from '../Hooks/usePicture'
+import styles from './Toolbar.module.css'
+import { usePdfExport } from '../Hooks/usePdfExport'
 
 type ToolbarProps = {
-    presentation: Presentation;
+    presentation: Presentation
     canUndo: boolean
     canRedo: boolean
     onUndo: () => void
     onRedo: () => void
 }
 function Toolbar({ presentation, canUndo, canRedo, onUndo, onRedo }: ToolbarProps) {
+    const dispatch = useAppDispatch()
     const { fileInputRef, handleAddPictureClick, handleFileChange } = usePicture()
     const { exportToPdf } = usePdfExport()
 
@@ -36,15 +38,19 @@ function Toolbar({ presentation, canUndo, canRedo, onUndo, onRedo }: ToolbarProp
                 </button>
                 <button
                     className={styles.button}
-                    onClick={createSlide}>
+                    onClick={() => {
+                        dispatch(addSlide())
+                    }}>
                     + Слайд
                 </button>
-                <button 
+                <button
                     className={styles.button}
-                    onClick={createTextObject}>
+                    onClick={() => {
+                        dispatch(addTextObject())
+                    }}>
                     + Текст
                 </button>
-                <button 
+                <button
                     className={styles.button}
                     onClick={handleAddPictureClick}>
                     + Картинка
@@ -58,18 +64,22 @@ function Toolbar({ presentation, canUndo, canRedo, onUndo, onRedo }: ToolbarProp
                 />
                 <button
                     className={styles.button}
-                    onClick={() => exportToPdf(presentation)}>
+                    onClick={() => {
+                        exportToPdf(presentation)
+                    }}>
                     Экспорт PDF
                 </button>
                 <button
                     className={`${styles.button} ${styles.primaryButton}`}
-                    onClick={() => setPreviewMode(true)}
+                    onClick={() => {
+                        dispatch(setPreviewMode(true))
+                    }}
                 >
                     Превью
                 </button>
             </div>
         </header>
-    );
+    )
 }
 
-export { Toolbar };
+export { Toolbar }

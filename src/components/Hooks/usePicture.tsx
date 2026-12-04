@@ -1,46 +1,14 @@
 import { ChangeEvent, useCallback, useRef } from 'react'
-import { dispatch } from '../../editor'
-import { generateId } from '../../functions/common'
-import { addImageObject } from '../../functions/object'
-import { ImageBackground } from '../../types/slide'
+import { useAppDispatch } from '../../store/hooks'
+import { addImageObject, setSlideBackgroundImage } from '../../store/slices/presentationSlice'
 
 const DEFAULT_POSITION = { x: 200, y: 150 }
 const DEFAULT_SIZE = { width: 300, height: 200 }
 
 type PictureTarget = 'object' | 'background'
 
-function addPictureToActiveSlide(src: string) {
-    dispatch((prev) => {
-        const slideIndex = prev.presentation.slides.findIndex(s => s.id === prev.activeSlideID)
-        if (slideIndex === -1) return {}
-
-        const updatedSlide = addImageObject(prev.presentation.slides[slideIndex], generateId(), {
-            src,
-            position: DEFAULT_POSITION,
-            size: DEFAULT_SIZE,
-        })
-
-        const updatedSlides = [...prev.presentation.slides]
-        updatedSlides[slideIndex] = updatedSlide
-        return { presentation: { ...prev.presentation, slides: updatedSlides } }
-    })
-}
-
-function setPictureBackgroundToActiveSlide(src: string) {
-    dispatch((prev) => {
-        const slideIndex = prev.presentation.slides.findIndex(s => s.id === prev.activeSlideID)
-        if (slideIndex === -1) return {}
-
-        const background: ImageBackground = { type: 'image', src }
-        const updatedSlide = { ...prev.presentation.slides[slideIndex], background }
-
-        const updatedSlides = [...prev.presentation.slides]
-        updatedSlides[slideIndex] = updatedSlide
-        return { presentation: { ...prev.presentation, slides: updatedSlides } }
-    })
-}
-
 function usePicture() {
+    const dispatch = useAppDispatch()
     const fileInputRef = useRef<HTMLInputElement>(null)
     const targetRef = useRef<PictureTarget>('object')
 
@@ -69,13 +37,17 @@ function usePicture() {
             if (typeof reader.result !== 'string') return
 
             if (targetRef.current === 'background') {
-                setPictureBackgroundToActiveSlide(reader.result)
+                dispatch(setSlideBackgroundImage(reader.result))
             } else {
-                addPictureToActiveSlide(reader.result)
+                dispatch(addImageObject({
+                    src: reader.result,
+                    position: DEFAULT_POSITION,
+                    size: DEFAULT_SIZE,
+                }))
             }
         }
         reader.readAsDataURL(file)
-    }, [])
+    }, [dispatch])
 
     return {
         fileInputRef,

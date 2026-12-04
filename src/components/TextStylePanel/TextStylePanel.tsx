@@ -1,8 +1,9 @@
-import { getActiveSlideID } from '../../editor';
-import { Presentation } from '../../types/presentation';
-import { MAX_FONT_SIZE, MIN_FONT_SIZE, useChangeText } from '../Hooks/useChangeText';
-import styles from './TextStylePanel.module.css';
-import type { TextColorPreview } from '../App/App';
+import { useAppSelector } from '../../store/hooks'
+import { Presentation } from '../../types/presentation'
+import { MAX_FONT_SIZE, MIN_FONT_SIZE, useChangeText } from '../Hooks/useChangeText'
+import styles from './TextStylePanel.module.css'
+import type { TextColorPreview } from '../App/App'
+import { getActiveSlide } from '../../store/slices/selectors'
 
 type TextStylePanelProps = {
     presentation: Presentation
@@ -11,10 +12,12 @@ type TextStylePanelProps = {
 }
 
 function TextStylePanel({ presentation, selectedIds, onColorPreview }: TextStylePanelProps) {
-    const activeSlideID = getActiveSlideID();
-    const activeSlide = presentation.slides.find(s => s.id === activeSlideID);
-    const selectedObject = activeSlide && selectedIds.length === 1 ? activeSlide.objects.find(obj => obj.id === selectedIds[0]) : undefined;
-    const textObject = selectedObject && selectedObject.type === 'text' ? selectedObject : undefined;
+    const activeSlide = useAppSelector(getActiveSlide) ?? undefined
+    const selectedObject =
+        activeSlide && selectedIds.length === 1 ? activeSlide.objects.find((obj) => {
+            return obj.id === selectedIds[0]
+        }) : undefined
+    const textObject = selectedObject && selectedObject.type === 'text' ? selectedObject : undefined
 
     const {
         fontFamily,

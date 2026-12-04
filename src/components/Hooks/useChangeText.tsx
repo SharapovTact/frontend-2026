@@ -1,8 +1,7 @@
 import { ChangeEvent, useEffect, useRef, useState } from 'react'
-import { dispatch } from '../../editor'
-import { updateTextContent, updateTextObjectStyle } from '../../functions/object'
+import { useAppDispatch } from '../../store/hooks'
+import { updateTextContent, updateTextObjectStyle } from '../../store/slices/presentationSlice'
 import { Font, TextObject } from '../../types/objects'
-import { Slide } from '../../types/slide'
 import type { TextColorPreview } from '../App/App'
 
 const MIN_FONT_SIZE = 8
@@ -17,19 +16,8 @@ function isValidSize(size: number): boolean {
     return Number.isFinite(size) && size >= MIN_FONT_SIZE && size <= MAX_FONT_SIZE
 }
 
-function updateActiveSlide(update: (slide: Slide) => Slide) {
-    dispatch((prev) => {
-        const slideIndex = prev.presentation.slides.findIndex(s => s.id === prev.activeSlideID)
-        if (slideIndex === -1) return {}
-
-        const updatedSlide = update(prev.presentation.slides[slideIndex])
-        const updatedSlides = [...prev.presentation.slides]
-        updatedSlides[slideIndex] = updatedSlide
-        return { presentation: { ...prev.presentation, slides: updatedSlides } }
-    })
-}
-
 function useChangeText({ textObject, onColorPreview }: UseChangeTextArgs) {
+    const dispatch = useAppDispatch()
     const [fontFamily, setFontFamily] = useState('Arial')
     const [fontSize, setFontSize] = useState('16')
     const [fontColor, setFontColor] = useState('#000000')
@@ -47,7 +35,7 @@ function useChangeText({ textObject, onColorPreview }: UseChangeTextArgs) {
         if (!textObject) return
         const objectId = textObject.id
         const newFont = { ...textObject.font, ...changes }
-        updateActiveSlide((slide) => updateTextObjectStyle(slide, objectId, newFont))
+        dispatch(updateTextObjectStyle({ objectId, font: newFont }))
     }
 
     useEffect(() => {
@@ -98,7 +86,7 @@ function useChangeText({ textObject, onColorPreview }: UseChangeTextArgs) {
         if (!textObject) return
         const objectId = textObject.id
         const content = e.target.value
-        updateActiveSlide((slide) => updateTextContent(slide, objectId, content))
+        dispatch(updateTextContent({ objectId, content }))
     }
 
     return {
@@ -114,4 +102,4 @@ function useChangeText({ textObject, onColorPreview }: UseChangeTextArgs) {
     }
 }
 
-export { useChangeText, updateActiveSlide, MIN_FONT_SIZE, MAX_FONT_SIZE }
+export { useChangeText, MIN_FONT_SIZE, MAX_FONT_SIZE }

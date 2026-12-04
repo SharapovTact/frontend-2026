@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
+import { Provider } from 'react-redux'
 import html2canvas from 'html2canvas'
 import { jsPDF } from 'jspdf'
+import { store } from '../../store'
 import { Presentation } from '../../types/presentation'
 import { SlidePreview } from '../SlidePreview/SlidePreview'
 
@@ -14,6 +16,8 @@ function usePdfExport() {
         container.style.position = 'fixed'
         container.style.left = '-10000px'
         container.style.top = '0'
+        container.style.width = '800px'
+        container.style.height = '450px'
         document.body.appendChild(container)
         containerRef.current = container
 
@@ -39,7 +43,11 @@ function usePdfExport() {
             const slide = presentation.slides[i]
 
             flushSync(() => {
-                root.render(<SlidePreview slide={slide} />)
+                root.render(
+                    <Provider store={store}>
+                        <SlidePreview slide={slide} />
+                    </Provider>
+                )
             })
             const canvas = await html2canvas(container, { scale: 2, useCORS: false })
             pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, 800, 450)

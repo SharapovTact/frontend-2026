@@ -1,6 +1,6 @@
 import { useEffect } from "react"
-import { dispatch } from "../../editor"
-import { removeObject } from "../../functions/object"
+import { useAppDispatch } from "../../store/hooks"
+import { removeObjects } from "../../store/slices/presentationSlice"
 
 type UseDeleteArgs = {
     selectedIds: string[]
@@ -14,30 +14,15 @@ function isTypingTarget(target: EventTarget | null): boolean {
 }
 
 function useDelete({ selectedIds, clearSelection }: UseDeleteArgs) {
+    const dispatch = useAppDispatch()
+
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (isTypingTarget(e.target)) {
                 return
             }
             if ((e.key === 'Delete' || e.key === 'Backspace') && selectedIds.length > 0) {
-                dispatch((prev) => {
-                    const slideIndex = prev.presentation.slides.findIndex(s => s.id === prev.activeSlideID)
-                    if (slideIndex === -1) return {}
-                    let updatedSlide = prev.presentation.slides[slideIndex]
-                    
-                    selectedIds.forEach(id => {
-                        updatedSlide = removeObject(updatedSlide, id)
-                    })
-
-                    const updatedSlides = [...prev.presentation.slides]
-                    updatedSlides[slideIndex] = updatedSlide
-                    return {
-                        presentation: {
-                            ...prev.presentation,
-                            slides: updatedSlides
-                        }
-                    }
-                })
+                dispatch(removeObjects(selectedIds))
                 clearSelection()
             }
         }

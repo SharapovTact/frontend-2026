@@ -1,9 +1,35 @@
-import { configureStore } from '@reduxjs/toolkit'
-import presentationReducer from './slices/presentationSlice'
+import { configureStore, type Middleware } from '@reduxjs/toolkit'
+import presentationReducer, { type PresentationState } from './slices/presentationSlice'
+import historyReducer, { clearHistory, pushHistory } from './slices/historySlice'
+
+type MiddlewareState = {
+    presentation: PresentationState
+}
+
+const historyMiddleware: Middleware<object, MiddlewareState> = (storeApi) => {return (next) => {return (action) => {
+            const prevPresentation = storeApi.getState().presentation.presentation
+            const result = next(action)
+            const nextPresentation = storeApi.getState().presentation.presentation
+            if (typeof action === 'object' && action !== null && 'type' in action) {
+                if (action.type === 'presentation/setPresentation') {
+                    storeApi.dispatch(clearHistory())
+                } else if (action.type !== 'presentation/syncPresentationFromHistory' && prevPresentation !== null 
+                    && nextPresentation !== null && prevPresentation !== nextPresentation) {
+                    storeApi.dispatch(pushHistory(prevPresentation))
+                }
+            }
+            return result
+        }
+    }
+}
 
 export const store = configureStore({
     reducer: {
         presentation: presentationReducer,
+        history: historyReducer,
+    },
+    middleware: (getDefaultMiddleware) => {
+        return getDefaultMiddleware().concat(historyMiddleware)
     },
 })
 

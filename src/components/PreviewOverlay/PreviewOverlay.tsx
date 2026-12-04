@@ -1,19 +1,19 @@
-import type { Presentation } from '../../types/presentation';
-import { SlidePreview } from '../SlidePreview/SlidePreview';
-import { getActiveSlideID, setPreviewMode } from '../../editor';
-import styles from './PreviewOverlay.module.css';
+import type { Presentation } from '../../types/presentation'
+import { SlidePreview } from '../SlidePreview/SlidePreview'
+import { useAppSelector } from '../../store/hooks'
+import styles from './PreviewOverlay.module.css'
+import { getActiveSlide } from '../../store/slices/selectors'
 
 type PreviewOverlayProps = {
     presentation: Presentation
     onClose: () => void
-};
+}
 
 function PreviewOverlay({ presentation, onClose }: PreviewOverlayProps) {
-    const activeSlideID = getActiveSlideID();
-    const activeSlide = presentation.slides.find(s => s.id === activeSlideID);
+    const activeSlide = useAppSelector(getActiveSlide) ?? undefined
 
     if (!activeSlide) {
-        return null;
+        return null
     }
 
     return (
@@ -29,7 +29,7 @@ function PreviewOverlay({ presentation, onClose }: PreviewOverlayProps) {
                 <SlidePreview slide={activeSlide} />
             </div>
         </div>
-    );
+    )
 }
 
-export { PreviewOverlay };
+export { PreviewOverlay }

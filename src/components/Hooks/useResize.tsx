@@ -1,5 +1,6 @@
 import { useRef, useState } from "react"
-import { dispatch, setWrapperState } from "../../editor"
+import { useAppDispatch } from "../../store/hooks"
+import { resizeObject, setWrapping } from "../../store/slices/presentationSlice"
 import { Slide } from "../../types/slide"
 
 const MIN_SIZE = 30
@@ -18,6 +19,7 @@ type UseResizeArgs = {
 }
 
 function useResize({ activeSlide, selectedIds }: UseResizeArgs) {
+    const dispatch = useAppDispatch()
     const resizeRef = useRef<ResizeInfo | null>(null)
     const [sizeDelta, setSizeDelta] = useState({ width: 0, height: 0 })
 
@@ -34,7 +36,7 @@ function useResize({ activeSlide, selectedIds }: UseResizeArgs) {
         if (!obj) {
             return
         }
-        setWrapperState(true);
+        dispatch(setWrapping(true))
         e.preventDefault()
 
         resizeRef.current = {
@@ -58,30 +60,13 @@ function useResize({ activeSlide, selectedIds }: UseResizeArgs) {
 
         const handleMouseUp = (e: MouseEvent) => {
             const info = resizeRef.current
-            setWrapperState(false);
+            dispatch(setWrapping(false))
             if (info) {
 
                 const width = Math.max(MIN_SIZE, info.startWidth + e.clientX - info.startX)
                 const height = Math.max(MIN_SIZE, info.startHeight + e.clientY - info.startY)
 
-                dispatch((prev) => {
-                    const slideIndex = prev.presentation.slides.findIndex(
-                        (s) => s.id === prev.activeSlideID)
-                    if (slideIndex === -1) {
-                        return {}
-                    }
-
-                    const slide = prev.presentation.slides[slideIndex]
-
-                    const objects = slide.objects.map((obj) =>
-                        obj.id === info.objectId ? { ...obj, size: { width, height } } : obj
-                    )
-                    const slides = [...prev.presentation.slides]
-                    slides[slideIndex] = { ...slide, objects }
-                    return {
-                        presentation: { ...prev.presentation, slides }
-                    }
-                })
+                dispatch(resizeObject({ objectId: info.objectId, size: { width, height } }))
             }
 
             resizeRef.current = null

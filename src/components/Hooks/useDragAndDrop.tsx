@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { dispatch } from '../../editor'
-import { moveObject } from '../../functions/object'
+import { useAppDispatch } from '../../store/hooks'
+import { moveObjects } from '../../store/slices/presentationSlice'
 import { Slide } from '../../types/slide'
 import { isTypingTarget } from './useDelete'
 
@@ -17,6 +17,7 @@ type UseDragAndDropArgs = {
 }
 
 function useDragAndDrop({ activeSlide, selectedIds, setSelectedIds }: UseDragAndDropArgs) {
+    const dispatch = useAppDispatch()
     const [dragInfo, setDragInfo] = useState<DragInfo | null>(null)
     const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 })
 
@@ -35,22 +36,16 @@ function useDragAndDrop({ activeSlide, selectedIds, setSelectedIds }: UseDragAnd
             const finalOffsetY = e.clientY - dragInfo.startY;
 
             if (finalOffsetX !== 0 || finalOffsetY !== 0) {
-                dispatch((prev) => {
-                    const slideIndex = prev.presentation.slides.findIndex(s => s.id === prev.activeSlideID)
-                    if (slideIndex === -1) return {}
-
-                    let updatedSlide = prev.presentation.slides[slideIndex]
-
-                    dragInfo.startPositions.forEach(pos => {
-                        const newX = pos.x + finalOffsetX
-                        const newY = pos.y + finalOffsetY
-                        updatedSlide = moveObject(updatedSlide, pos.id, { x: newX, y: newY })
-                    })
-
-                    const updatedSlides = [...prev.presentation.slides]
-                    updatedSlides[slideIndex] = updatedSlide
-                    return { presentation: { ...prev.presentation, slides: updatedSlides } }
+                const movedPositions = dragInfo.startPositions.map((pos) => {
+                    return {
+                        id: pos.id,
+                        position: {
+                            x: pos.x + finalOffsetX,
+                            y: pos.y + finalOffsetY
+                        }
+                    }
                 })
+                dispatch(moveObjects(movedPositions))
             }
 
             setDragInfo(null)

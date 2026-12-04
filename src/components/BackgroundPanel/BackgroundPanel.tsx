@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { getActiveSlideID } from '../../editor';
-import { Presentation } from '../../types/presentation';
-import { useBackground } from '../Hooks/useBackground';
-import { usePicture } from '../Hooks/usePicture';
-import styles from './BackgroundPanel.module.css';
+import { useState } from 'react'
+import { useAppSelector } from '../../store/hooks'
+import { Presentation } from '../../types/presentation'
+import { useBackground } from '../Hooks/useBackground'
+import { usePicture } from '../Hooks/usePicture'
+import styles from './BackgroundPanel.module.css'
+import { getActiveSlide } from '../../store/slices/selectors'
 
 type BackgroundPanelProps = {
     presentation: Presentation
@@ -17,8 +18,7 @@ function BackgroundPanel({ presentation, selectedIds, onColorPreview }: Backgrou
     const [secondColor, setSecondColor] = useState('#000000')
     const [angle, setAngle] = useState(180)
 
-    const activeSlideID = getActiveSlideID()
-    const activeSlide = presentation.slides.find(s => s.id === activeSlideID)
+    const activeSlide = useAppSelector(getActiveSlide) ?? undefined
     const { fileInputRef, handleBackgroundClick, handleFileChange } = usePicture()
     const {
         backgroundColor,
@@ -55,8 +55,11 @@ function BackgroundPanel({ presentation, selectedIds, onColorPreview }: Backgrou
                 </div>
 
                 <div className={styles.field}>
-                    <button type="button" className={styles.button}
-                        onClick={handleBackgroundClick}>
+                    <button
+                        type="button"
+                        className={styles.button}
+                        onClick={handleBackgroundClick}
+                    >
                         Добавить фоновое изображение
                     </button>
                     <input
@@ -70,15 +73,32 @@ function BackgroundPanel({ presentation, selectedIds, onColorPreview }: Backgrou
 
                 <div className={styles.gradient}>
                     <span className={styles.label}>Градиент:</span>
-                    <select className={styles.select} defaultValue="linear"
-                        onChange={(e) => setGradientType(e.target.value as 'linear' | 'radial')}>
+                    <select
+                        className={styles.select}
+                        defaultValue="linear"
+                        onChange={(e) => {
+                            setGradientType(e.target.value as 'linear' | 'radial')
+                        }}
+                    >
                         <option value="linear">Линейный</option>
                         <option value="radial">Радиальный</option>
                     </select>
-                    <input className={styles.colorInput} type="color" defaultValue="#ffffff"
-                        onChange={(e) => setFirstColor(e.target.value)} />
-                    <input className={styles.colorInput} type="color" defaultValue="#000000"
-                        onChange={(e) => setSecondColor(e.target.value)} />
+                    <input
+                        className={styles.colorInput}
+                        type="color"
+                        defaultValue="#ffffff"
+                        onChange={(e) => {
+                            setFirstColor(e.target.value)
+                        }}
+                    />
+                    <input
+                        className={styles.colorInput}
+                        type="color"
+                        defaultValue="#000000"
+                        onChange={(e) => {
+                            setSecondColor(e.target.value)
+                        }}
+                    />
                     <label className={styles.label}>Угол:</label>
                     <input
                         className={styles.angleInput}
@@ -86,18 +106,28 @@ function BackgroundPanel({ presentation, selectedIds, onColorPreview }: Backgrou
                         min={0}
                         max={360}
                         defaultValue={180}
-                        onChange={(e) => setAngle(Number(e.target.value))}
+                        onChange={(e) => {
+                            setAngle(Number(e.target.value))
+                        }}
                     />
                     <span className={styles.label}>°</span>
-                    <button type="button" className={styles.button}
-                        onClick={() => handleGradientApply(gradientType, firstColor, secondColor, angle)}>
+                    <button
+                        type="button"
+                        className={styles.button}
+                        onClick={() => {
+                            handleGradientApply(gradientType, firstColor, secondColor, angle)
+                        }}
+                    >
                         Применить
                     </button>
                 </div>
 
                 <div className={styles.field}>
-                    <button type="button" className={`${styles.button} ${styles.dangerButton}`}
-                        onClick={handleClearBackground}>
+                    <button
+                        type="button"
+                        className={`${styles.button} ${styles.dangerButton}`}
+                        onClick={handleClearBackground}
+                    >
                         Убрать фон
                     </button>
                 </div>

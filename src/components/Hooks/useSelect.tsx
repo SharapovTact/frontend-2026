@@ -1,18 +1,25 @@
 import { useEffect } from "react"
 import { Slide } from "../../types/slide"
-import { getSelectedSlideObjectsIds, setSelectedSlideObjectsIds } from "../../editor"
+import { useAppDispatch, useAppSelector } from "../../store/hooks"
+import { clearSelection as clearSelectionAction, setSelectedObjects } from "../../store/slices/presentationSlice"
+import { getSelectedObjectIds } from "../../store/slices/selectors"
 
 type UseSelectArgs = {
     activeSlide: Slide | undefined
 }
 
 function useSelect({ activeSlide }: UseSelectArgs) {
-    const selectedIds = getSelectedSlideObjectsIds()
+    const dispatch = useAppDispatch()
+    const selectedIds = useAppSelector(getSelectedObjectIds)
     const activeSlideID = activeSlide?.id
 
+    const setSelectedIds = (ids: string[]) => {
+        dispatch(setSelectedObjects(ids))
+    }
+
     const clearSelection = () => {
-        if (getSelectedSlideObjectsIds().length > 0) {
-            setSelectedSlideObjectsIds([])
+        if (selectedIds.length > 0) {
+            dispatch(clearSelectionAction())
         }
     }
 
@@ -22,7 +29,7 @@ function useSelect({ activeSlide }: UseSelectArgs) {
 
     return {
         selectedIds,
-        setSelectedIds: setSelectedSlideObjectsIds,
+        setSelectedIds,
         clearSelection,
     }
 }
