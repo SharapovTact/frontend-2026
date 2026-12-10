@@ -1,8 +1,7 @@
 import type { AuthRecord } from 'pocketbase'
 import { pb } from './pocketbase'
 
-async function register(email: string, password: string, passwordConfirm: string
-): Promise<AuthRecord> {
+async function register(email: string, password: string, passwordConfirm: string): Promise<AuthRecord> {
     await pb.collection('users').create({
         email,
         password,
@@ -14,7 +13,6 @@ async function register(email: string, password: string, passwordConfirm: string
 
 async function login(email: string, password: string): Promise<AuthRecord> {
     const auth = await pb.collection('users').authWithPassword(email, password)
-
     return auth.record
 }
 
