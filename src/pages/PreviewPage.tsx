@@ -1,12 +1,9 @@
-import {
-    useCallback,
-    useEffect,
-    useState,
-} from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import type { Presentation } from '../types/presentation'
 import { getPresentation } from '../services/presentation'
 import { SlidePreview } from '../components/SlidePreview/SlidePreview'
+import styles from './PreviewPage.module.css'
 
 function PreviewPage() {
     const { id } = useParams<{ id: string }>()
@@ -91,20 +88,43 @@ function PreviewPage() {
     }, [goNext, goPrevious, navigate])
 
     if (isLoading) {
-        return <div style={{ padding: 24 }}>Загрузка...</div>
+        return (
+            <main className={styles.statusPage}>
+                <div className={styles.statusCard}>Загрузка...</div>
+            </main>
+        )
     }
 
     if (error || !presentation) {
-        return <div style={{ padding: 24 }}>{error}</div>
+        return (
+            <main className={styles.statusPage}>
+                <section className={styles.statusCard}>
+                    <p>{error}</p>
+                    <button
+                        className={styles.closeButton}
+                        type="button"
+                        onClick={() => navigate('/')}
+                    >
+                        К презентациям
+                    </button>
+                </section>
+            </main>
+        )
     }
 
     if (presentation.slides.length === 0) {
         return (
-            <div style={{ padding: 24 }}>
-                <p>В презентации нет слайдов</p>
-                <button type="button" onClick={() => navigate('/')}>
-                    Закрыть
-                </button>
+            <div className={styles.statusPage}>
+                <section className={styles.statusCard}>
+                    <p>В презентации нет слайдов</p>
+                    <button
+                        className={styles.closeButton}
+                        type="button"
+                        onClick={() => navigate('/')}
+                    >
+                        Закрыть
+                    </button>
+                </section>
             </div>
         )
     }
@@ -112,21 +132,13 @@ function PreviewPage() {
     const currentSlide = presentation.slides[currentSlideIndex]
 
     return (
-        <main
-            style={{
-                position: 'fixed',
-                inset: 0,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: '#0f172a',
-            }}
-        >
-            <div>
+        <main className={styles.previewPage}>
+            <div className={styles.previewContent}>
                 <SlidePreview slide={currentSlide} />
 
-                <div style={{ marginTop: 16, textAlign: 'center' }}>
+                <div className={styles.controls}>
                     <button
+                        className={styles.button}
                         type="button"
                         onClick={goPrevious}
                         disabled={currentSlideIndex === 0}
@@ -134,11 +146,12 @@ function PreviewPage() {
                         Назад
                     </button>
 
-                    <span style={{ color: '#ffffff', margin: '0 16px' }}>
+                    <span className={styles.slideCount}>
                         {currentSlideIndex + 1} / {presentation.slides.length}
                     </span>
 
                     <button
+                        className={styles.button}
                         type="button"
                         onClick={goNext}
                         disabled={
@@ -149,6 +162,7 @@ function PreviewPage() {
                     </button>
 
                     <button
+                        className={styles.closeButton}
                         type="button"
                         onClick={() => {
                             navigate('/')

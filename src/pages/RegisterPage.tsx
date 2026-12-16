@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { ClientResponseError } from 'pocketbase'
 import { isAuthenticated, register } from '../services/auth'
 import { RegisterSchema } from '../schemas/auth'
+import styles from './RegisterPage.module.css'
 
 function RegisterPage() {
     const navigate = useNavigate()
@@ -63,61 +64,83 @@ function RegisterPage() {
     }
 
     return (
-        <main style={{ padding: 24 }}>
-            <h1>Регистрация</h1>
+        <main className={styles.page}>
+            <section className={styles.card}>
+                <h1 className={styles.heading}>Регистрация</h1>
+                <p className={styles.description}>
+                    Создайте аккаунт, чтобы сохранять презентации.
+                </p>
 
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label htmlFor="register-email">Email</label>
-                    <input
-                        id="register-email"
-                        type="email"
-                        value={email}
-                        onChange={(event) => {
-                            setEmail(event.target.value)
-                        }}
-                        required
-                    />
-                </div>
-
-                <div>
-                    <label htmlFor="register-password">Пароль</label>
-                    <input
-                        id="register-password"
-                        type="password"
-                        value={password}
-                        onChange={(event) => {
-                            setPassword(event.target.value)
-                        }}
-                        minLength={6}
-                        required
-                    />
-                </div>
-
-                <div>
-                    <label htmlFor="register-password-confirm">
-                        Повторите пароль
+                <form className={styles.form} onSubmit={handleSubmit}>
+                    <label className={styles.field} htmlFor="register-email">
+                        Email
+                        <input
+                            className={styles.input}
+                            id="register-email"
+                            type="email"
+                            value={email}
+                            onChange={(event) => {
+                                setEmail(event.target.value)
+                            }}
+                            required
+                        />
                     </label>
-                    <input
-                        id="register-password-confirm"
-                        type="password"
-                        value={passwordConfirm}
-                        onChange={(event) => {
-                            setPasswordConfirm(event.target.value)
-                        }}
-                        minLength={8}
-                        required
-                    />
-                </div>
 
-                {error && <p>{error}</p>}
+                    <label className={styles.field} htmlFor="register-password">
+                        Пароль
+                        <input
+                            className={styles.input}
+                            id="register-password"
+                            type="password"
+                            value={password}
+                            onChange={(event) => {
+                                setPassword(event.target.value)
+                            }}
+                            minLength={6}
+                            required
+                        />
+                    </label>
 
-                <button type="submit" disabled={isLoading}>
-                    {isLoading ? 'Регистрация...' : 'Зарегистрироваться'}
-                </button>
-            </form>
+                    <label
+                        className={styles.field}
+                        htmlFor="register-password-confirm"
+                    >
+                        Повторите пароль
+                        <input
+                            className={styles.input}
+                            id="register-password-confirm"
+                            type="password"
+                            value={passwordConfirm}
+                            onChange={(event) => {
+                                setPasswordConfirm(event.target.value)
+                            }}
+                            minLength={8}
+                            required
+                        />
+                    </label>
 
-            <Link to="/login">Уже есть аккаунт</Link>
+                    {error && (
+                        <p className={styles.error} role="alert">
+                            {error}
+                        </p>
+                    )}
+
+                    <button
+                        className={styles.button}
+                        type="submit"
+                        disabled={isLoading}
+                    >
+                        {isLoading ? 'Регистрация...' : 'Зарегистрироваться'}
+                    </button>
+                </form>
+
+                <p className={styles.footer}>
+                    Уже есть аккаунт?{' '}
+                    <Link className={styles.link} to="/login">
+                        Войти
+                    </Link>
+                </p>
+            </section>
         </main>
     )
 }

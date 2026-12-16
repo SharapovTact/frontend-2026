@@ -1,7 +1,8 @@
 import { useState, type SubmitEvent } from 'react'
-import { Link, Navigate, useLocation, useNavigate, } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { isAuthenticated, login } from '../services/auth'
 import { LoginSchema } from '../schemas/auth'
+import styles from './LoginPage.module.css'
 
 type LoginLocationState = {
     from?: {
@@ -49,45 +50,65 @@ function LoginPage() {
     }
 
     return (
-        <main style={{ padding: 24 }}>
-            <h1>Вход</h1>
+        <main className={styles.page}>
+            <section className={styles.card}>
+                <h1 className={styles.heading}>Вход</h1>
+                <p className={styles.description}>
+                    Войдите, чтобы продолжить работу с презентациями.
+                </p>
 
-            <form onSubmit={validateSubmit}>
-                <div>
-                    <label htmlFor="login-email">Email</label>
-                    <input
-                        id="login-email"
-                        type="email"
-                        value={email}
-                        onChange={(event) => {
-                            setEmail(event.target.value)
-                        }}
-                        required
-                    />
-                </div>
+                <form className={styles.form} onSubmit={validateSubmit}>
+                    <label className={styles.field} htmlFor="login-email">
+                        Email
+                        <input
+                            className={styles.input}
+                            id="login-email"
+                            type="email"
+                            value={email}
+                            onChange={(event) => {
+                                setEmail(event.target.value)
+                            }}
+                            required
+                        />
+                    </label>
 
-                <div>
-                    <label htmlFor="login-password">Пароль</label>
-                    <input
-                        id="login-password"
-                        type="password"
-                        value={password}
-                        onChange={(event) => {
-                            setPassword(event.target.value)
-                        }}
-                        minLength={6}
-                        required
-                    />
-                </div>
+                    <label className={styles.field} htmlFor="login-password">
+                        Пароль
+                        <input
+                            className={styles.input}
+                            id="login-password"
+                            type="password"
+                            value={password}
+                            onChange={(event) => {
+                                setPassword(event.target.value)
+                            }}
+                            minLength={6}
+                            required
+                        />
+                    </label>
 
-                {error && <p>{error}</p>}
+                    {error && (
+                        <p className={styles.error} role="alert">
+                            {error}
+                        </p>
+                    )}
 
-                <button type="submit" disabled={isLoading}>
-                    {isLoading ? 'Вход...' : 'Войти'}
-                </button>
-            </form>
+                    <button
+                        className={styles.button}
+                        type="submit"
+                        disabled={isLoading}
+                    >
+                        {isLoading ? 'Вход...' : 'Войти'}
+                    </button>
+                </form>
 
-            <Link to="/register">Создать аккаунт</Link>
+                <p className={styles.footer}>
+                    Нет аккаунта?{' '}
+                    <Link className={styles.link} to="/register">
+                        Создать аккаунт
+                    </Link>
+                </p>
+            </section>
         </main>
     )
 }

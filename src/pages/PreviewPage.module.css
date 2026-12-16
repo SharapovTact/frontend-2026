@@ -1,0 +1,78 @@
+.statusPage {
+    min-height: 100%;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    color: #1e293b;
+    background: #f1f5f9;
+}
+
+.statusCard {
+    width: min(100%, 460px);
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+    text-align: center;
+}
+
+.previewPage {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    padding: 20px;
+    overflow: auto;
+    background: #0f172a;
+}
+
+.previewContent {
+    max-width: 100%;
+    text-align: center;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.button,
+.closeButton {
+    min-height: 38px;
+    padding: 8px 14px;
+    border: 1px solid #475569;
+    border-radius: 7px;
+    color: #e2e8f0;
+    background: #1e293b;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.button:hover,
+.closeButton:hover {
+    background: #334155;
+}
+
+.button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.closeButton {
+    border-color: #2563eb;
+    color: #fff;
+    background: #2563eb;
+}
+
+.slideCount {
+    min-width: 56px;
+    color: #e2e8f0;
+    font-size: 14px;
+}

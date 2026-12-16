@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import type { Presentation } from '../types/presentation'
 import { deletePresentation, getPresentations } from '../services/presentation'
 import { logout } from '../services/auth'
+import styles from './PresentationsPage.module.css'
 
 function PresentationsPage() {
     const navigate = useNavigate()
@@ -14,6 +15,7 @@ function PresentationsPage() {
     const loadPresentations = useCallback(async () => {
         setIsLoading(true)
         setError(null)
+
         try {
             const loadedPresentations = await getPresentations()
             setPresentations(loadedPresentations)
@@ -53,59 +55,85 @@ function PresentationsPage() {
     }
 
     if (isLoading) {
-        return <div style={{ padding: 24 }}>Загрузка...</div>
+        return (
+            <main className={styles.page}>
+                <div className={styles.status}>Загрузка...</div>
+            </main>
+        )
     }
 
     return (
-        <main style={{ height: '100%', overflow: 'auto', padding: 24 }}>
-            <h1>Мои презентации</h1>
-
-            <div>
-                <Link to="/editor">Создать новую</Link>
-                <button type="button" onClick={handleLogout}>
-                    Выйти
-                </button>
-            </div>
-
-            {error && (
+        <main className={styles.page}>
+            <header className={styles.header}>
                 <div>
-                    <p>{error}</p>
-                    <button type="button" onClick={loadPresentations}>
-                        Повторить
+                    <h1 className={styles.heading}>Мои презентации</h1>
+                    <p className={styles.subtitle}>
+                        Создавайте и редактируйте свои презентации.
+                    </p>
+                </div>
+
+                <div className={styles.actions}>
+                    <Link className={styles.button} to="/editor">
+                        + Создать новую
+                    </Link>
+                    <button
+                        className={styles.secondaryButton}
+                        type="button"
+                        onClick={handleLogout}
+                    >
+                        Выйти
                     </button>
                 </div>
-            )}
+            </header>
 
-            {presentations.length === 0 ? (<p>Презентаций пока нет</p>) : (
-                <ul>
-                    {presentations.map((presentation) => {
-                        return (
-                            <li key={presentation.id}>
-                                <Link to={`/editor/${presentation.id}`}>
+            <section className={styles.content}>
+                {error && (
+                    <div className={styles.error} role="alert">
+                        {error}
+                        <button
+                            className={styles.retry}
+                            type="button"
+                            onClick={loadPresentations}
+                        >
+                            Повторить
+                        </button>
+                    </div>
+                )}
+
+                {presentations.length === 0 ? (
+                    <div className={styles.empty}>Презентаций пока нет</div>
+                ) : (
+                    <ul className={styles.grid}>
+                        {presentations.map((presentation) => (
+                            <li className={styles.card} key={presentation.id}>
+                                <Link
+                                    className={styles.presentationLink}
+                                    to={`/editor/${presentation.id}`}
+                                >
                                     {presentation.name}
                                 </Link>
-
-                                {' '}
-
-                                <Link to={`/view/${presentation.id}`}>
-                                    Просмотр
-                                </Link>
-
-                                {' '}
-
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        void handleDelete(presentation.id)
-                                    }}
-                                >
-                                    Удалить
-                                </button>
+                                <div className={styles.cardActions}>
+                                    <Link
+                                        className={styles.secondaryButton}
+                                        to={`/view/${presentation.id}`}
+                                    >
+                                        Просмотр
+                                    </Link>
+                                    <button
+                                        className={styles.dangerButton}
+                                        type="button"
+                                        onClick={() => {
+                                            void handleDelete(presentation.id)
+                                        }}
+                                    >
+                                        Удалить
+                                    </button>
+                                </div>
                             </li>
-                        )
-                    })}
-                </ul>
-            )}
+                        ))}
+                    </ul>
+                )}
+            </section>
         </main>
     )
 }

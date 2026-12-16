@@ -8,6 +8,7 @@ import { generateId } from '../functions/common'
 import { getPresentation } from '../services/presentation'
 import { useAppDispatch } from '../store/hooks'
 import { setPresentation } from '../store/slices/presentationSlice'
+import styles from './EditorPage.module.css'
 
 function EditorPage() {
     const { id } = useParams<{ id: string }>()
@@ -58,19 +59,27 @@ function EditorPage() {
     }, [id, dispatch])
 
     if (isLoading) {
-        return <div style={{ padding: 24 }}>Загрузка...</div>
+        return (
+            <main>
+                <div>Загрузка...</div>
+            </main>
+        )
     }
 
     if (error) {
         return (
-            <div style={{ padding: 24 }}>
-                <p>{error}</p>
-                <Link to="/">Вернуться к списку</Link>
+            <div>
+                <section>
+                    <p>{error}</p>
+                    <Link to="/">
+                        Вернуться к списку
+                    </Link>
+                </section>
             </div>
         )
     }
 
-    return <App/>
+    return <App />
 }
 
 export { EditorPage }
