@@ -1,12 +1,27 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { Presentation } from '../../types/presentation'
 import { useAppDispatch } from '../../store/hooks'
-import { addSlide, addTextObject, setPreviewMode, updatePresentationName } from '../../store/slices/presentationSlice'
-import { savePresentation } from '../../services/presentation'
+import {
+    addSlide,
+    addTextObject,
+    setPresentationId,
+    setPreviewMode,
+    updatePresentationName,
+} from '../../store/slices/presentationSlice'
+import useAutoSave from '../../hooks/useAutoSave'
+import type { SaveStatus } from '../../hooks/useAutoSave'
 import { usePicture } from '../Hooks/usePicture'
 import styles from './Toolbar.module.css'
 import { usePdfExport } from '../Hooks/usePdfExport'
+
+const statusMessages: Record<SaveStatus, string> = {
+    idle: 'Сохранено',
+    dirty: 'Есть несохранённые изменения',
+    saving: 'Сохранение...',
+    saved: 'Сохранено',
+    error: 'Ошибка сохранения',
+}
 
 type ToolbarProps = {
     presentation: Presentation
@@ -20,35 +35,20 @@ function Toolbar({ presentation, canUndo, canRedo, onUndo, onRedo }: ToolbarProp
     const navigate = useNavigate()
     const { fileInputRef, handleAddPictureClick, handleFileChange } = usePicture()
     const { exportToPdf } = usePdfExport()
-    const [isSaving, setIsSaving] = useState(false)
-    const [saveError, setSaveError] = useState<string | null>(null)
     const [isEditingName, setIsEditingName] = useState(false)
     const [nameDraft, setNameDraft] = useState(presentation.name)
 
-    const handleSave = async () => {
-        if (isSaving) {
-            return
+    const handleSaved = useCallback((savedPresentation: Presentation) => {
+        if (savedPresentation.id !== presentation.id) {
+            dispatch(setPresentationId(savedPresentation.id))
+            navigate(`/editor/${savedPresentation.id}`, { replace: true })
         }
+    }, [dispatch, navigate, presentation.id])
 
-        setIsSaving(true)
-        setSaveError(null)
-
-        try {
-            const savedPresentation = await savePresentation(presentation)
-
-            if (!presentation.id) {
-                navigate(`/editor/${savedPresentation.id}`, { replace: true })
-            }
-        } catch (error) {
-            setSaveError(
-                error instanceof Error
-                    ? error.message
-                    : 'Не удалось сохранить презентацию'
-            )
-        } finally {
-            setIsSaving(false)
-        }
-    }
+    const { status, triggerSave } = useAutoSave({
+        presentation,
+        onSaved: handleSaved,
+    })
 
     return (
         <header className={styles.toolbar}>
@@ -97,19 +97,24 @@ function Toolbar({ presentation, canUndo, canRedo, onUndo, onRedo }: ToolbarProp
                         {presentation.name}
                     </span>
                 )}
-                {saveError && <span className={styles.saveError}>{saveError}</span>}
+                <span
+                    className={`${styles.saveStatus} ${styles[`saveStatus_${status}`]}`}
+                    role="status"
+                    aria-live="polite"
+                >
+                    {statusMessages[status]}
+                </span>
             </div>
 
             <div className={styles.actions}>
                 <button
                     type="button"
                     className={styles.button}
-                    onClick={() => {
-                        void handleSave()
-                    }}
-                    disabled={isSaving}
+                    onClick={triggerSave}
+                    disabled={status === 'saving'}
+                    title="Сохранить сейчас"
                 >
-                    {isSaving ? 'Сохранение...' : 'Сохранить'}
+                    Сохранить
                 </button>
                 <button
                     type="button"

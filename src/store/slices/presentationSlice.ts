@@ -77,6 +77,12 @@ const presentationSlice = createSlice({
             state.selectedObjectIds = []
         },
 
+        setPresentationId: (state, action: PayloadAction<string>) => {
+            if (state.presentation) {
+                state.presentation.id = action.payload
+            }
+        },
+
         syncPresentationFromHistory: (state, action: PayloadAction<Presentation>) => {
             const presentation = action.payload
             state.presentation = presentation
@@ -328,6 +334,7 @@ const presentationSlice = createSlice({
 
 export const {
     setPresentation,
+    setPresentationId,
     syncPresentationFromHistory,
     setPreviewMode,
     setActiveSlide,

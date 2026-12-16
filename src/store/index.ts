@@ -13,7 +13,10 @@ const historyMiddleware: Middleware<object, MiddlewareState> = (storeApi) => {re
             if (typeof action === 'object' && action !== null && 'type' in action) {
                 if (action.type === 'presentation/setPresentation') {
                     storeApi.dispatch(clearHistory())
-                } else if (action.type !== 'presentation/syncPresentationFromHistory' && prevPresentation !== null 
+                } else if (
+                    action.type !== 'presentation/syncPresentationFromHistory'
+                    && action.type !== 'presentation/setPresentationId'
+                    && prevPresentation !== null
                     && nextPresentation !== null && prevPresentation !== nextPresentation) {
                     storeApi.dispatch(pushHistory(prevPresentation))
                 }
