@@ -17,6 +17,14 @@
     color: #1e293b;
 }
 
+.name {
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: text;
+}
+
 .nameInput {
     width: 220px;
     padding: 7px 10px;
@@ -46,6 +54,7 @@
     background-color: #f1f5f9;
     border: 1px solid #cbd5e1;
     cursor: pointer;
+    text-decoration: none;
 }
 
 .button:hover {

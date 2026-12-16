@@ -22,6 +22,8 @@ function Toolbar({ presentation, canUndo, canRedo, onUndo, onRedo }: ToolbarProp
     const { exportToPdf } = usePdfExport()
     const [isSaving, setIsSaving] = useState(false)
     const [saveError, setSaveError] = useState<string | null>(null)
+    const [isEditingName, setIsEditingName] = useState(false)
+    const [nameDraft, setNameDraft] = useState(presentation.name)
 
     const handleSave = async () => {
         if (isSaving) {
@@ -54,15 +56,47 @@ function Toolbar({ presentation, canUndo, canRedo, onUndo, onRedo }: ToolbarProp
                 <Link to="/" className={styles.button}>
                     К презентациям
                 </Link>
-                <input
-                    className={styles.nameInput}
-                    aria-label="Название презентации"
-                    value={presentation.name}
-                    maxLength={200}
-                    onChange={(event) => {
-                        dispatch(updatePresentationName(event.target.value))
-                    }}
-                />
+                {isEditingName ? (
+                    <input
+                        className={styles.nameInput}
+                        aria-label="Название презентации"
+                        value={nameDraft}
+                        maxLength={200}
+                        autoFocus
+                        onChange={(event) => setNameDraft(event.target.value)}
+                        onBlur={() => {
+                            const name = nameDraft.trim()
+                            setIsEditingName(false)
+
+                            if (name && name !== presentation.name) {
+                                dispatch(updatePresentationName(name))
+                            }
+                        }}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Enter') {
+                                event.preventDefault()
+                                event.currentTarget.blur()
+                            }
+
+                            if (event.key === 'Escape') {
+                                event.preventDefault()
+                                setNameDraft(presentation.name)
+                                setIsEditingName(false)
+                            }
+                        }}
+                    />
+                ) : (
+                    <span
+                        className={styles.name}
+                        title="Дважды щёлкните, чтобы изменить название"
+                        onDoubleClick={() => {
+                            setNameDraft(presentation.name)
+                            setIsEditingName(true)
+                        }}
+                    >
+                        {presentation.name}
+                    </span>
+                )}
                 {saveError && <span className={styles.saveError}>{saveError}</span>}
             </div>
 
