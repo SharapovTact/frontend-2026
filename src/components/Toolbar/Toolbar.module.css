@@ -9,9 +9,27 @@
 }
 
 .title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     font-size: 16px;
     font-weight: 600;
     color: #1e293b;
+}
+
+.nameInput {
+    width: 220px;
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    color: #1e293b;
+    font: inherit;
+}
+
+.saveError {
+    margin-left: 12px;
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 400;
 }
 
 .actions {

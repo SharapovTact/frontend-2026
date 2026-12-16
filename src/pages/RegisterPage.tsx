@@ -1,8 +1,8 @@
 import { useState, type SubmitEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { ClientResponseError } from 'pocketbase'
 import { isAuthenticated, register } from '../services/auth'
-
-const EMAIL_REGEXP = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+import { RegisterSchema } from '../schemas/auth'
 
 function RegisterPage() {
     const navigate = useNavigate()
@@ -21,26 +21,42 @@ function RegisterPage() {
         event.preventDefault()
         setError(null)
 
-        if (!EMAIL_REGEXP.test(email)) {
-            setError('Некорректный email')
-            return
-        }
-        if (password.length < 6) {
-            setError('Пароль должен содержать минимум 6 символов')
-            return
-        }
-        if (password !== passwordConfirm) {
-            setError('Пароли не совпадают')
+        const result = RegisterSchema.safeParse({
+            email,
+            password,
+            passwordConfirm,
+        })
+        if (!result.success) {
+            setError(result.error.issues[0]?.message ?? 'Проверьте введённые данные')
             return
         }
 
         setIsLoading(true)
 
         try {
-            await register(email, password, passwordConfirm)
+            await register(
+                result.data.email,
+                result.data.password,
+                result.data.passwordConfirm
+            )
             navigate('/', { replace: true })
-        } catch {
-            setError('Не удалось зарегистрироваться')
+        } catch (error) {
+            if (error instanceof ClientResponseError) {
+                const fieldErrors = Object.values(error.response.data ?? {})
+                const firstFieldError = fieldErrors.find((value) => {
+                    return typeof value === 'object' && value !== null && 'message' in value
+                })
+
+                if (firstFieldError && 'message' in firstFieldError) {
+                    setError(String(firstFieldError.message))
+                } else if (error.status === 0) {
+                    setError('Не удалось подключиться к PocketBase')
+                } else {
+                    setError(error.message)
+                }
+            } else {
+                setError('Не удалось зарегистрироваться')
+            }
         } finally {
             setIsLoading(false)
         }
@@ -89,7 +105,7 @@ function RegisterPage() {
                         onChange={(event) => {
                             setPasswordConfirm(event.target.value)
                         }}
-                        minLength={6}
+                        minLength={8}
                         required
                     />
                 </div>

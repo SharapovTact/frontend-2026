@@ -15,7 +15,7 @@ function addSlide(
     presentation: Presentation, 
     id: string
 ): Presentation {
-    const background: SolidBackground = { color: 'white' }
+    const background: SolidBackground = { type: 'solid', color: 'white' }
     const slide: Slide = {
         id,
         background,

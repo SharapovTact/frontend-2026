@@ -1,8 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate, } from 'react-router-dom'
 import { isAuthenticated, login } from '../services/auth'
-
-const EMAIL_REGEXP = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+import { LoginSchema } from '../schemas/auth'
 
 type LoginLocationState = {
     from?: {
@@ -27,20 +26,16 @@ function LoginPage() {
         event.preventDefault()
         setError(null)
 
-        if (!EMAIL_REGEXP.test(email)) {
-            setError('Некорректный email')
-            return
-        }
-
-        if (password.length < 6) {
-            setError('Пароль должен содержать минимум 6 символов')
+        const result = LoginSchema.safeParse({ email, password })
+        if (!result.success) {
+            setError(result.error.issues[0]?.message ?? 'Проверьте введённые данные')
             return
         }
 
         setIsLoading(true)
 
         try {
-            await login(email, password)
+            await login(result.data.email, result.data.password)
 
             const state = location.state as LoginLocationState | null
             const redirectPath = state?.from?.pathname ?? '/'

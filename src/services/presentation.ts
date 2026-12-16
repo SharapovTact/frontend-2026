@@ -1,5 +1,6 @@
 import type { Presentation } from '../types/presentation'
 import { pb } from './pocketbase'
+import { PresentationSchema } from '../schemas/presentation'
 
 type PresentationRecord = {
     id: string
@@ -21,11 +22,18 @@ function getUserId(): string {
 function toPresentation(record: PresentationRecord): Presentation {
     const data = typeof record.data === 'string' ? JSON.parse(record.data) as Presentation : record.data
 
-    return {
+    const presentation = {
         ...data,
         id: record.id,
         name: record.name,
     }
+
+    const result = PresentationSchema.safeParse(presentation)
+    if (!result.success) {
+        throw new Error(`Ошибка валидации загруженной презентации: ${result.error.message}`)
+    }
+
+    return result.data
 }
 
 async function getPresentations(): Promise<Presentation[]> {
@@ -48,6 +56,11 @@ async function savePresentation(presentation: Presentation): Promise<Presentatio
         user_id: getUserId(),
         name: presentation.name,
         data: JSON.stringify(presentation),
+    }
+
+    const result = PresentationSchema.safeParse(presentation)
+    if (!result.success) {
+        throw new Error(`Ошибка валидации zod: ${result.error.message}`)
     }
 
     const saved = presentation.id
