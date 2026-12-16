@@ -4,6 +4,7 @@ import type { Presentation } from '../types/presentation'
 import { getPresentation } from '../services/presentation'
 import { SlidePreview } from '../components/SlidePreview/SlidePreview'
 import styles from './PreviewPage.module.css'
+import { Toast } from '../components/Toast/Toast'
 
 function PreviewPage() {
     const { id } = useParams<{ id: string }>()
@@ -12,10 +13,12 @@ function PreviewPage() {
     const [presentation, setPresentation] = useState<Presentation | null>(null)
     const [currentSlideIndex, setCurrentSlideIndex] = useState(0)
     const [isLoading, setIsLoading] = useState(true)
+    const [showLoadingToast, setShowLoadingToast] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
         let isCancelled = false
+        setShowLoadingToast(true)
 
         const loadPresentation = async () => {
             if (!id) {
@@ -91,6 +94,13 @@ function PreviewPage() {
         return (
             <main className={styles.statusPage}>
                 <div className={styles.statusCard}>Загрузка...</div>
+                {showLoadingToast && (
+                    <Toast
+                        message="Загружаем презентацию..."
+                        type="info"
+                        onClose={() => setShowLoadingToast(false)}
+                    />
+                )}
             </main>
         )
     }

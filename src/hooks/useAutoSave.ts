@@ -55,7 +55,10 @@ function useAutoSave({
                 lastSavedSnapshotRef.current = JSON.stringify(savedPresentation)
                 onSavedRef.current?.(savedPresentation)
 
-                const latestSnapshot = JSON.stringify(latestPresentationRef.current)
+                const latestSnapshot = JSON.stringify({
+                    ...latestPresentationRef.current,
+                    id: savedPresentation.id,
+                })
                 setStatus(
                     latestSnapshot === lastSavedSnapshotRef.current
                         ? 'saved'

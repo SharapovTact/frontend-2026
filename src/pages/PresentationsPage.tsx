@@ -4,16 +4,19 @@ import type { Presentation } from '../types/presentation'
 import { deletePresentation, getPresentations } from '../services/presentation'
 import { logout } from '../services/auth'
 import styles from './PresentationsPage.module.css'
+import { Toast } from '../components/Toast/Toast'
 
 function PresentationsPage() {
     const navigate = useNavigate()
 
     const [presentations, setPresentations] = useState<Presentation[]>([])
     const [isLoading, setIsLoading] = useState(true)
+    const [showLoadingToast, setShowLoadingToast] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
     const loadPresentations = useCallback(async () => {
         setIsLoading(true)
+        setShowLoadingToast(true)
         setError(null)
 
         try {
@@ -57,7 +60,13 @@ function PresentationsPage() {
     if (isLoading) {
         return (
             <main className={styles.page}>
-                <div className={styles.status}>Загрузка...</div>
+                {showLoadingToast && (
+                    <Toast
+                        message="Загружаем презентации..."
+                        type="info"
+                        onClose={() => setShowLoadingToast(false)}
+                    />
+                )}
             </main>
         )
     }

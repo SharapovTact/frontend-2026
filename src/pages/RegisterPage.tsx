@@ -4,6 +4,7 @@ import { ClientResponseError } from 'pocketbase'
 import { isAuthenticated, register } from '../services/auth'
 import { RegisterSchema } from '../schemas/auth'
 import styles from './RegisterPage.module.css'
+import { Toast } from '../components/Toast/Toast'
 
 function RegisterPage() {
     const navigate = useNavigate()
@@ -13,6 +14,7 @@ function RegisterPage() {
     const [passwordConfirm, setPasswordConfirm] = useState('')
     const [error, setError] = useState<string | null>(null)
     const [isLoading, setIsLoading] = useState(false)
+    const [showLoadingToast, setShowLoadingToast] = useState(true)
 
     if (isAuthenticated()) {
         return <Navigate to="/" replace />
@@ -33,6 +35,7 @@ function RegisterPage() {
         }
 
         setIsLoading(true)
+        setShowLoadingToast(true)
 
         try {
             await register(
@@ -72,6 +75,13 @@ function RegisterPage() {
                 </p>
 
                 <form className={styles.form} onSubmit={handleSubmit}>
+                    {isLoading && showLoadingToast && (
+                        <Toast
+                            message="Создаём аккаунт..."
+                            type="info"
+                            onClose={() => setShowLoadingToast(false)}
+                        />
+                    )}
                     <label className={styles.field} htmlFor="register-email">
                         Email
                         <input
@@ -96,7 +106,7 @@ function RegisterPage() {
                             onChange={(event) => {
                                 setPassword(event.target.value)
                             }}
-                            minLength={6}
+                            minLength={8}
                             required
                         />
                     </label>

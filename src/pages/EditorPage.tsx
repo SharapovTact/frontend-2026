@@ -9,12 +9,14 @@ import { getPresentation } from '../services/presentation'
 import { useAppDispatch } from '../store/hooks'
 import { setPresentation } from '../store/slices/presentationSlice'
 import styles from './EditorPage.module.css'
+import { Toast } from '../components/Toast/Toast'
 
 function EditorPage() {
     const { id } = useParams<{ id: string }>()
     const dispatch = useAppDispatch()
 
     const [isLoading, setIsLoading] = useState(true)
+    const [showLoadingToast, setShowLoadingToast] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
@@ -22,6 +24,7 @@ function EditorPage() {
 
         const loadPresentation = async () => {
             setIsLoading(true)
+            setShowLoadingToast(true)
             setError(null)
 
             try {
@@ -62,6 +65,13 @@ function EditorPage() {
         return (
             <main>
                 <div>Загрузка...</div>
+                {showLoadingToast && (
+                    <Toast
+                        message="Загружаем презентацию..."
+                        type="info"
+                        onClose={() => setShowLoadingToast(false)}
+                    />
+                )}
             </main>
         )
     }

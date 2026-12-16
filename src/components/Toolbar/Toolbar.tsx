@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { Presentation } from '../../types/presentation'
 import { useAppDispatch } from '../../store/hooks'
@@ -10,18 +10,15 @@ import {
     updatePresentationName,
 } from '../../store/slices/presentationSlice'
 import useAutoSave from '../../hooks/useAutoSave'
-import type { SaveStatus } from '../../hooks/useAutoSave'
 import { usePicture } from '../Hooks/usePicture'
 import styles from './Toolbar.module.css'
 import { usePdfExport } from '../Hooks/usePdfExport'
+import { Toast } from '../Toast/Toast'
 
-const statusMessages: Record<SaveStatus, string> = {
-    idle: 'Сохранено',
-    dirty: 'Есть несохранённые изменения',
-    saving: 'Сохранение...',
-    saved: 'Сохранено',
-    error: 'Ошибка сохранения',
-}
+type ToastState = {
+    message: string
+    type: 'success' | 'error' | 'info'
+} | null
 
 type ToolbarProps = {
     presentation: Presentation
@@ -37,6 +34,7 @@ function Toolbar({ presentation, canUndo, canRedo, onUndo, onRedo }: ToolbarProp
     const { exportToPdf } = usePdfExport()
     const [isEditingName, setIsEditingName] = useState(false)
     const [nameDraft, setNameDraft] = useState(presentation.name)
+    const [toast, setToast] = useState<ToastState>(null)
 
     const handleSaved = useCallback((savedPresentation: Presentation) => {
         if (savedPresentation.id !== presentation.id) {
@@ -49,6 +47,25 @@ function Toolbar({ presentation, canUndo, canRedo, onUndo, onRedo }: ToolbarProp
         presentation,
         onSaved: handleSaved,
     })
+
+    useEffect(() => {
+        if (status === 'saving') {
+            setToast({
+                message: 'Сохраняем презентацию...',
+                type: 'info',
+            })
+        } else if (status === 'saved') {
+            setToast({
+                message: 'Презентация сохранена',
+                type: 'success',
+            })
+        } else if (status === 'error') {
+            setToast({
+                message: 'Не удалось сохранить презентацию',
+                type: 'error',
+            })
+        }
+    }, [status])
 
     return (
         <header className={styles.toolbar}>
@@ -97,14 +114,15 @@ function Toolbar({ presentation, canUndo, canRedo, onUndo, onRedo }: ToolbarProp
                         {presentation.name}
                     </span>
                 )}
-                <span
-                    className={`${styles.saveStatus} ${styles[`saveStatus_${status}`]}`}
-                    role="status"
-                    aria-live="polite"
-                >
-                    {statusMessages[status]}
-                </span>
             </div>
+
+            {toast && (
+                <Toast
+                    key={`${toast.type}-${toast.message}`}
+                    {...toast}
+                    onClose={() => setToast(null)}
+                />
+            )}
 
             <div className={styles.actions}>
                 <button

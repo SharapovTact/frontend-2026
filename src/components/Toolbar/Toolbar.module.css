@@ -33,26 +33,6 @@
     font: inherit;
 }
 
-.saveStatus {
-    margin-left: 12px;
-    font-size: 13px;
-    font-weight: 400;
-}
-
-.saveStatus_idle,
-.saveStatus_saved {
-    color: #15803d;
-}
-
-.saveStatus_dirty,
-.saveStatus_saving {
-    color: #a16207;
-}
-
-.saveStatus_error {
-    color: #dc2626;
-}
-
 .actions {
     display: flex;
     align-items: center;

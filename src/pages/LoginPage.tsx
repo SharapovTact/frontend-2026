@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { isAuthenticated, login } from '../services/auth'
 import { LoginSchema } from '../schemas/auth'
 import styles from './LoginPage.module.css'
+import { Toast } from '../components/Toast/Toast'
 
 type LoginLocationState = {
     from?: {
@@ -18,6 +19,7 @@ function LoginPage() {
     const [password, setPassword] = useState('')
     const [error, setError] = useState<string | null>(null)
     const [isLoading, setIsLoading] = useState(false)
+    const [showLoadingToast, setShowLoadingToast] = useState(true)
 
     if (isAuthenticated()) {
         return <Navigate to="/" replace />
@@ -34,6 +36,7 @@ function LoginPage() {
         }
 
         setIsLoading(true)
+        setShowLoadingToast(true)
 
         try {
             await login(result.data.email, result.data.password)
@@ -58,6 +61,13 @@ function LoginPage() {
                 </p>
 
                 <form className={styles.form} onSubmit={validateSubmit}>
+                    {isLoading && showLoadingToast && (
+                        <Toast
+                            message="Выполняется вход..."
+                            type="info"
+                            onClose={() => setShowLoadingToast(false)}
+                        />
+                    )}
                     <label className={styles.field} htmlFor="login-email">
                         Email
                         <input
@@ -82,7 +92,7 @@ function LoginPage() {
                             onChange={(event) => {
                                 setPassword(event.target.value)
                             }}
-                            minLength={6}
+                            minLength={8}
                             required
                         />
                     </label>
