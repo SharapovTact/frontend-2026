@@ -32,8 +32,6 @@ function Toast({ message, type, onClose }: ToastProps) {
     return (
         <div
             className={`${styles.toast} ${styles[type]}`}
-            role={type === 'error' ? 'alert' : 'status'}
-            aria-live={type === 'error' ? 'assertive' : 'polite'}
         >
             <span>{message}</span>
             <button

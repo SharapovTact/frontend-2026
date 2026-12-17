@@ -17,6 +17,7 @@ function EditorPage() {
 
     const [isLoading, setIsLoading] = useState(true)
     const [showLoadingToast, setShowLoadingToast] = useState(true)
+    const [showErrorToast, setShowErrorToast] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
@@ -25,6 +26,7 @@ function EditorPage() {
         const loadPresentation = async () => {
             setIsLoading(true)
             setShowLoadingToast(true)
+            setShowErrorToast(true)
             setError(null)
 
             try {
@@ -78,14 +80,21 @@ function EditorPage() {
 
     if (error) {
         return (
-            <div>
-                <section>
-                    <p>{error}</p>
-                    <Link to="/">
-                        Вернуться к списку
+            <main className={styles.statusPage}>
+                <section className={styles.statusCard}>
+                    <p className={styles.error}>{error}</p>
+                    <Link className={styles.backButton} to="/">
+                        К списку презентаций
                     </Link>
                 </section>
-            </div>
+                {showErrorToast && (
+                    <Toast
+                        message={error}
+                        type="error"
+                        onClose={() => setShowErrorToast(false)}
+                    />
+                )}
+            </main>
         )
     }
 
