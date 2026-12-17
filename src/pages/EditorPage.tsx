@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import type { Presentation } from '../types/presentation'
 import { App } from '../components/App/App'
 import { createPresentation } from '../functions/presentation'
@@ -13,6 +13,7 @@ import { Toast } from '../components/Toast/Toast'
 
 function EditorPage() {
     const { id } = useParams<{ id: string }>()
+    const location = useLocation()
     const dispatch = useAppDispatch()
 
     const [isLoading, setIsLoading] = useState(true)
@@ -35,11 +36,19 @@ function EditorPage() {
                 if (id) {
                     presentation = await getPresentation(id)
                 } else {
-                    presentation = createPresentation(
-                        'Новая презентация',
-                        ''
-                    )
-                    presentation = addSlide(presentation, generateId())
+                    const importedPresentation = (
+                        location.state as { importedPresentation?: Presentation } | null
+                    )?.importedPresentation
+
+                    if (importedPresentation) {
+                        presentation = importedPresentation
+                    } else {
+                        presentation = createPresentation(
+                            'Новая презентация',
+                            ''
+                        )
+                        presentation = addSlide(presentation, generateId())
+                    }
                 }
 
                 if (!isCancelled) {
@@ -61,7 +70,7 @@ function EditorPage() {
         return () => {
             isCancelled = true
         }
-    }, [id, dispatch])
+    }, [id, dispatch, location.state])
 
     if (isLoading) {
         return (

@@ -5,6 +5,8 @@ import { deletePresentation, getPresentations } from '../services/presentation'
 import { logout } from '../services/auth'
 import styles from './PresentationsPage.module.css'
 import { Toast } from '../components/Toast/Toast'
+import { ImportButton } from '../components/ImportButton/ImportButton'
+import { ExportButton } from '../components/ExportButton/ExportButton'
 
 function PresentationsPage() {
     const navigate = useNavigate()
@@ -85,6 +87,7 @@ function PresentationsPage() {
                     <Link className={styles.button} to="/editor">
                         + Создать новую
                     </Link>
+                    <ImportButton />
                     <button
                         className={styles.secondaryButton}
                         type="button"
@@ -128,6 +131,7 @@ function PresentationsPage() {
                                     >
                                         Просмотр
                                     </Link>
+                                    <ExportButton presentation={presentation} />
                                     <button
                                         className={styles.dangerButton}
                                         type="button"

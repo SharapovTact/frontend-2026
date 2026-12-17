@@ -1,0 +1,24 @@
+.button, .secondaryButton, .dangerButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button {
+    border-color: #cbd5e1;
+    color: #334155;
+    background: #fff;
+}
+
+.button:hover {
+    background: #f1f5f9;
+}
