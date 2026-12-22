@@ -92,9 +92,9 @@ export type GradientBackground = z.infer<typeof GradientBackgroundSchema>
 export type Background = z.infer<typeof BackgroundSchema>
 export type SlideObject = z.infer<typeof SlideObjectSchema>
 export type Slide = z.infer<typeof SlideSchema>
-export type Presentation = z.infer<typeof PresentationSchema>
+export type Presentation = z.infer<typeof PresentationSchema> //TODO одно и то же
 export type TextObject = z.infer<typeof TextObjectSchema>
 export type ImageObject = z.infer<typeof ImageObjectSchema>
 export type BaseSlideObject = z.infer<typeof BaseSlideObjectSchema>
 
-export type PresentationInput = z.infer<typeof PresentationSchema>  
+//export type PresentationInput = z.infer<typeof PresentationSchema>  //TODO одно и то же
