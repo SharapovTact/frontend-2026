@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import type { Presentation } from '../types/presentation'
 import { App } from '../components/App/App'
@@ -6,6 +6,7 @@ import { createPresentation } from '../functions/presentation'
 import { addSlide } from '../functions/slide'
 import { generateId } from '../functions/common'
 import { getPresentation } from '../services/presentation'
+import { store } from '../store'
 import { useAppDispatch } from '../store/hooks'
 import { setPresentation } from '../store/slices/presentationSlice'
 import styles from './EditorPage.module.css'
@@ -15,6 +16,7 @@ function EditorPage() {
     const { id } = useParams<{ id: string }>()
     const location = useLocation()
     const dispatch = useAppDispatch()
+    const previousIdRef = useRef(id)
 
     const [isLoading, setIsLoading] = useState(true)
     const [showLoadingToast, setShowLoadingToast] = useState(true)
@@ -22,6 +24,13 @@ function EditorPage() {
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
+        const previousId = previousIdRef.current
+        previousIdRef.current = id
+
+        if (!previousId && id && store.getState().presentation.presentation?.id === id) {
+            return
+        }
+
         let isCancelled = false
 
         const loadPresentation = async () => {

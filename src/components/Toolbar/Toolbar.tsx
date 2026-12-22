@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { Presentation } from '../../types/presentation'
 import { useAppDispatch } from '../../store/hooks'
@@ -10,10 +10,11 @@ import {
     updatePresentationName,
 } from '../../store/slices/presentationSlice'
 import useAutoSave from '../../hooks/useAutoSave'
-import { usePicture } from '../Hooks/usePicture'
 import styles from './Toolbar.module.css'
 import { usePdfExport } from '../Hooks/usePdfExport'
 import { Toast } from '../Toast/Toast'
+
+const MIN_SAVING_TOAST_TIME = 1000
 
 type ToastState = {
     message: string
@@ -26,15 +27,25 @@ type ToolbarProps = {
     canRedo: boolean
     onUndo: () => void
     onRedo: () => void
+    onAddPicture: () => void
+    isUploadingPicture: boolean
 }
-function Toolbar({ presentation, canUndo, canRedo, onUndo, onRedo }: ToolbarProps) {
+function Toolbar({
+    presentation,
+    canUndo,
+    canRedo,
+    onUndo,
+    onRedo,
+    onAddPicture,
+    isUploadingPicture,
+}: ToolbarProps) {
     const dispatch = useAppDispatch()
     const navigate = useNavigate()
-    const { fileInputRef, handleAddPictureClick, handleFileChange } = usePicture()
     const { exportToPdf } = usePdfExport()
     const [isEditingName, setIsEditingName] = useState(false)
     const [nameDraft, setNameDraft] = useState(presentation.name)
     const [toast, setToast] = useState<ToastState>(null)
+    const savingToastStartedAt = useRef<number | null>(null)
 
     const handleSaved = useCallback((savedPresentation: Presentation) => {
         if (savedPresentation.id !== presentation.id) {
@@ -49,17 +60,30 @@ function Toolbar({ presentation, canUndo, canRedo, onUndo, onRedo }: ToolbarProp
     })
 
     useEffect(() => {
-        if (status === 'saving') {
+        const now = performance.now()
+
+        if (status === 'saving' || (status === 'saved' && savingToastStartedAt.current === null)) {
+            savingToastStartedAt.current = now
             setToast({
                 message: 'Сохраняем презентацию...',
                 type: 'info',
             })
-        } else if (status === 'saved') {
-            setToast({
-                message: 'Презентация сохранена',
-                type: 'success',
-            })
+        }
+
+        if (status === 'saved') {
+            const elapsed = now - (savingToastStartedAt.current ?? now)
+            const wait = Math.max(0, MIN_SAVING_TOAST_TIME - elapsed)
+            const timer = window.setTimeout(() => {
+                savingToastStartedAt.current = null
+                setToast({
+                    message: 'Презентация сохранена',
+                    type: 'success',
+                })
+            }, wait)
+
+            return () => window.clearTimeout(timer)
         } else if (status === 'error') {
+            savingToastStartedAt.current = null
             setToast({
                 message: 'Не удалось сохранить презентацию',
                 type: 'error',
@@ -120,6 +144,7 @@ function Toolbar({ presentation, canUndo, canRedo, onUndo, onRedo }: ToolbarProp
                 <Toast
                     key={`${toast.type}-${toast.message}`}
                     {...toast}
+                    autoClose={toast.type !== 'info'}
                     onClose={() => setToast(null)}
                 />
             )}
@@ -167,16 +192,11 @@ function Toolbar({ presentation, canUndo, canRedo, onUndo, onRedo }: ToolbarProp
                 <button
                     type="button"
                     className={styles.button}
-                    onClick={handleAddPictureClick}>
-                    + Картинка
+                    onClick={onAddPicture}
+                    disabled={isUploadingPicture || presentation.slides.length === 0}
+                >
+                    {isUploadingPicture ? 'Загрузка изображения...' : '+ Картинка'}
                 </button>
-                <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    onChange={handleFileChange}
-                />
                 <button
                     type="button"
                     className={styles.button}

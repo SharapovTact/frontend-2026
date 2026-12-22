@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useAppSelector } from '../../store/hooks'
 import { Presentation } from '../../types/presentation'
 import { useBackground } from '../Hooks/useBackground'
-import { usePicture } from '../Hooks/usePicture'
 import styles from './BackgroundPanel.module.css'
 import { getActiveSlide } from '../../store/slices/selectors'
 
@@ -10,16 +9,22 @@ type BackgroundPanelProps = {
     presentation: Presentation
     selectedIds: string[]
     onColorPreview: (color: string | null) => void
+    onAddBackground: () => void
+    isUploadingPicture: boolean
 }
 
-function BackgroundPanel({ presentation, selectedIds, onColorPreview }: BackgroundPanelProps) {
+function BackgroundPanel({
+    selectedIds,
+    onColorPreview,
+    onAddBackground,
+    isUploadingPicture,
+}: BackgroundPanelProps) {
     const [gradientType, setGradientType] = useState<'linear' | 'radial'>('linear')
     const [firstColor, setFirstColor] = useState('#ffffff')
     const [secondColor, setSecondColor] = useState('#000000')
     const [angle, setAngle] = useState(180)
 
     const activeSlide = useAppSelector(getActiveSlide) ?? undefined
-    const { fileInputRef, handleBackgroundClick, handleFileChange } = usePicture()
     const {
         backgroundColor,
         colorInputRef,
@@ -58,17 +63,11 @@ function BackgroundPanel({ presentation, selectedIds, onColorPreview }: Backgrou
                     <button
                         type="button"
                         className={styles.button}
-                        onClick={handleBackgroundClick}
+                        onClick={onAddBackground}
+                        disabled={isUploadingPicture}
                     >
                         Добавить фоновое изображение
                     </button>
-                    <input
-                        type="file"
-                        accept="image/*"
-                        hidden
-                        ref={fileInputRef}
-                        onChange={handleFileChange}
-                    />
                 </div>
 
                 <div className={styles.gradient}>

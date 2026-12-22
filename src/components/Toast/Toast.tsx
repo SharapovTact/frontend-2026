@@ -5,9 +5,10 @@ type ToastProps = {
     message: string
     type: 'success' | 'error' | 'info'
     onClose: () => void
+    autoClose?: boolean
 }
 
-function Toast({ message, type, onClose }: ToastProps) {
+function Toast({ message, type, onClose, autoClose = true }: ToastProps) {
     const [isVisible, setIsVisible] = useState(true)
     const onCloseRef = useRef(onClose)
     onCloseRef.current = onClose
@@ -18,12 +19,16 @@ function Toast({ message, type, onClose }: ToastProps) {
     }, [])
 
     useEffect(() => {
+        if (!autoClose) {
+            return
+        }
+
         const timer = window.setTimeout(closeToast, 3000)
 
         return () => {
             window.clearTimeout(timer)
         }
-    }, [closeToast, message, type])
+    }, [autoClose, closeToast, message, type])
 
     if (!isVisible) {
         return null

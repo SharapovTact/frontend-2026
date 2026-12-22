@@ -42,16 +42,13 @@ const initialState: PresentationState = {
     presentation: null,
 }
 
-function updateActiveSlide(
-    state: PresentationState,
-    updater: (slide: Slide) => Slide
-): void {
-    if (!state.presentation || !state.activeSlideId) {
+function updateSlide(state: PresentationState, updater: (slide: Slide) => Slide, slideId = state.activeSlideId): void {
+    if (!state.presentation || !slideId) {
         return
     }
 
     const slideIndex = state.presentation.slides.findIndex((s) => {
-        return s.id === state.activeSlideId
+        return s.id === slideId
     })
     if (slideIndex === -1) {
         return
@@ -85,7 +82,10 @@ const presentationSlice = createSlice({
 
         syncPresentationFromHistory: (state, action: PayloadAction<Presentation>) => {
             const presentation = action.payload
-            state.presentation = presentation
+            state.presentation = {
+                ...presentation,
+                id: state.presentation?.id ?? presentation.id,
+            }
 
             const activeSlide =
                 presentation.slides.find((s) => {
@@ -198,7 +198,7 @@ const presentationSlice = createSlice({
         },
 
         addTextObject: (state) => {
-            updateActiveSlide(state, (slide) => {
+            updateSlide(state, (slide) => {
                 return addTextObjectFn(slide, generateId(), {
                     content: 'Новый текст',
                     position: { x: 100, y: 100 },
@@ -214,17 +214,18 @@ const presentationSlice = createSlice({
 
         addImageObject: (
             state,
-            action: PayloadAction<{ src: string; position?: Position; size?: Size }>
+            action: PayloadAction<{ src: string; position?: Position; size?: Size; slideId?: string }>
         ) => {
             const {
                 src,
                 position = { x: 200, y: 150 },
                 size = { width: 300, height: 200 },
+                slideId,
             } = action.payload
 
-            updateActiveSlide(state, (slide) => {
+            updateSlide(state, (slide) => {
                 return addImageObjectFn(slide, generateId(), { src, position, size })
-            })
+            }, slideId)
         },
 
         removeObjects: (state, action: PayloadAction<string[]>) => {
@@ -233,7 +234,7 @@ const presentationSlice = createSlice({
                 return
             }
 
-            updateActiveSlide(state, (slide) => {
+            updateSlide(state, (slide) => {
                 let updatedSlide = slide
                 idsToRemove.forEach((id) => {
                     updatedSlide = removeObjectFn(updatedSlide, id)
@@ -250,7 +251,7 @@ const presentationSlice = createSlice({
             state,
             action: PayloadAction<Array<{ id: string; position: Position }>>
         ) => {
-            updateActiveSlide(state, (slide) => {
+            updateSlide(state, (slide) => {
                 let updatedSlide = slide
                 action.payload.forEach(({ id, position }) => {
                     updatedSlide = moveObjectFn(updatedSlide, id, position)
@@ -263,7 +264,7 @@ const presentationSlice = createSlice({
             state,
             action: PayloadAction<{ objectId: string; size: Size }>
         ) => {
-            updateActiveSlide(state, (slide) => {
+            updateSlide(state, (slide) => {
                 return resizeObjectFn(slide, action.payload.objectId, action.payload.size)
             })
         },
@@ -272,7 +273,7 @@ const presentationSlice = createSlice({
             state,
             action: PayloadAction<{ objectId: string; font: Font }>
         ) => {
-            updateActiveSlide(state, (slide) => {
+            updateSlide(state, (slide) => {
                 return updateTextObjectStyleFn(
                     slide,
                     action.payload.objectId,
@@ -285,7 +286,7 @@ const presentationSlice = createSlice({
             state,
             action: PayloadAction<{ objectId: string; content: string }>
         ) => {
-            updateActiveSlide(state, (slide) => {
+            updateSlide(state, (slide) => {
                 return updateTextContentFn(
                     slide,
                     action.payload.objectId,
@@ -295,15 +296,20 @@ const presentationSlice = createSlice({
         },
 
         setSlideBackgroundColor: (state, action: PayloadAction<string>) => {
-            updateActiveSlide(state, (slide) => {
+            updateSlide(state, (slide) => {
                 return setSlideBackgroundColorFn(slide, action.payload)
             })
         },
 
-        setSlideBackgroundImage: (state, action: PayloadAction<string>) => {
-            updateActiveSlide(state, (slide) => {
-                return setSlideBackgroundImageFn(slide, action.payload)
-            })
+        setSlideBackgroundImage: (
+            state,
+            action: PayloadAction<{ src: string; slideId: string }>
+        ) => {
+            const { src, slideId } = action.payload
+
+            updateSlide(state, (slide) => {
+                return setSlideBackgroundImageFn(slide, src)
+            }, slideId)
         },
 
         setSlideBackgroundGradient: (
@@ -314,7 +320,7 @@ const presentationSlice = createSlice({
                 gradientType?: 'linear' | 'radial'
             }>
         ) => {
-            updateActiveSlide(state, (slide) => {
+            updateSlide(state, (slide) => {
                 return setSlideBackgroundGradientFn(
                     slide,
                     action.payload.colors,
@@ -325,7 +331,7 @@ const presentationSlice = createSlice({
         },
 
         clearSlideBackground: (state) => {
-            updateActiveSlide(state, (slide) => {
+            updateSlide(state, (slide) => {
                 return clearSlideBackgroundFn(slide)
             })
         },

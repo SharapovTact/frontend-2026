@@ -20,6 +20,7 @@ function useAutoSave({
     )
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
     const isSavingRef = useRef(false)
+    const isMountedRef = useRef(false)
     const latestPresentationRef = useRef(presentation)
     const lastSavedSnapshotRef = useRef<string | null>(
         presentation.id ? JSON.stringify(presentation) : null
@@ -36,36 +37,52 @@ function useAutoSave({
         }
     }, [])
 
-    const scheduleSave = useCallback((snapshot: Presentation, wait = delay) => {
+    const scheduleSave = useCallback((wait = delay) => {
         clearSaveTimer()
 
         timerRef.current = setTimeout(async () => {
             timerRef.current = null
 
             if (isSavingRef.current) {
-                scheduleSave(latestPresentationRef.current)
+                scheduleSave()
                 return
             }
 
+            const snapshot = latestPresentationRef.current
             isSavingRef.current = true
             setStatus('saving')
 
             try {
                 const savedPresentation = await savePresentation(snapshot)
-                lastSavedSnapshotRef.current = JSON.stringify(savedPresentation)
+
+                if (!isMountedRef.current) {
+                    return
+                }
+
+                lastSavedSnapshotRef.current = JSON.stringify({
+                    ...snapshot,
+                    id: savedPresentation.id,
+                })
                 onSavedRef.current?.(savedPresentation)
 
                 const latestSnapshot = JSON.stringify({
                     ...latestPresentationRef.current,
                     id: savedPresentation.id,
                 })
-                setStatus(
-                    latestSnapshot === lastSavedSnapshotRef.current
-                        ? 'saved'
-                        : 'dirty'
-                )
+                if (latestSnapshot === lastSavedSnapshotRef.current) {
+                    clearSaveTimer()
+                    setStatus('saved')
+                } else {
+                    setStatus('dirty')
+
+                    if (timerRef.current === null) {
+                        scheduleSave()
+                    }
+                }
             } catch {
-                setStatus('error')
+                if (isMountedRef.current) {
+                    setStatus('error')
+                }
             } finally {
                 isSavingRef.current = false
             }
@@ -79,18 +96,25 @@ function useAutoSave({
             return
         }
 
-        setStatus('dirty')
-        scheduleSave(presentation)
+        if (!isSavingRef.current) {
+            setStatus('dirty')
+        }
+        scheduleSave()
 
         return clearSaveTimer
     }, [presentation, scheduleSave, clearSaveTimer])
 
     useEffect(() => {
-        return clearSaveTimer
+        isMountedRef.current = true
+
+        return () => {
+            isMountedRef.current = false
+            clearSaveTimer()
+        }
     }, [clearSaveTimer])
 
     const triggerSave = useCallback(() => {
-        scheduleSave(latestPresentationRef.current, 0)
+        scheduleSave(0)
     }, [scheduleSave])
 
     return { status, triggerSave }

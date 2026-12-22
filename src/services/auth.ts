@@ -4,6 +4,7 @@ import { pb } from './pocketbase'
 async function register(email: string, password: string, passwordConfirm: string): Promise<AuthRecord> {
     await pb.collection('users').create({
         email,
+        name: email,
         password,
         passwordConfirm,
     })

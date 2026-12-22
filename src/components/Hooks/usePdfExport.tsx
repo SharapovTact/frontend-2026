@@ -49,7 +49,7 @@ function usePdfExport() {
                     </Provider>
                 )
             })
-            const canvas = await html2canvas(container, { scale: 2, useCORS: false })
+            const canvas = await html2canvas(container, { scale: 2, useCORS: true })
             pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, 800, 450)
         }
 

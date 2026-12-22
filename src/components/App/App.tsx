@@ -10,6 +10,8 @@ import { Workspace } from '../Workspace/Workspace'
 import { TextStylePanel } from '../TextStylePanel/TextStylePanel'
 import { BackgroundPanel } from '../BackgroundPanel/BackgroundPanel'
 import { useHistoryUI } from '../Hooks/useHistoryUI'
+import { usePicture } from '../Hooks/usePicture'
+import { Toast } from '../Toast/Toast'
 
 type TextColorPreview = {
     objectId: string
@@ -23,6 +25,15 @@ function App() {
     const selectedIds = useAppSelector(getSelectedObjectIds)
 
     const { canUndo, canRedo, onUndo, onRedo } = useHistoryUI()
+    const {
+        fileInputRef,
+        handleAddPictureClick,
+        handleBackgroundClick,
+        handleFileChange,
+        isUploading,
+        uploadError,
+        clearUploadError,
+    } = usePicture()
     const [previewBgColor, setPreviewBgColor] = useState<string | null>(null)
     const [previewTextColor, setPreviewTextColor] = useState<TextColorPreview>(null)
 
@@ -30,43 +41,59 @@ function App() {
         return <div>Загрузка...</div>
     }
 
-    if (isPreviewMode) {
-        return (
-            <PreviewOverlay
-                presentation={presentation}
-                onClose={() => {
-                    dispatch(setPreviewMode(false))
-                }}
-            />
-        )
-    }
-
     return (
         <div className={styles.appContainer}>
-            <Toolbar
-                presentation={presentation}
-                canUndo={canUndo}
-                canRedo={canRedo}
-                onUndo={onUndo}
-                onRedo={onRedo}
-            />
-            <div className={styles.mainArea}>
-                <SlideList presentation={presentation} />
-                <Workspace
-                    previewBgColor={previewBgColor}
-                    previewTextColor={previewTextColor}
+            <div hidden={isPreviewMode}>
+                <Toolbar
+                    presentation={presentation}
+                    canUndo={canUndo}
+                    canRedo={canRedo}
+                    onUndo={onUndo}
+                    onRedo={onRedo}
+                    onAddPicture={handleAddPictureClick}
+                    isUploadingPicture={isUploading}
                 />
             </div>
-            <TextStylePanel
-                presentation={presentation}
-                selectedIds={selectedIds}
-                onColorPreview={setPreviewTextColor}
+            <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={handleFileChange}
             />
-            <BackgroundPanel
-                presentation={presentation}
-                selectedIds={selectedIds}
-                onColorPreview={setPreviewBgColor}
-            />
+            {uploadError && (
+                <Toast message={uploadError} type="error" onClose={clearUploadError} />
+            )}
+            {isPreviewMode ? (
+                <PreviewOverlay
+                    presentation={presentation}
+                    onClose={() => {
+                        dispatch(setPreviewMode(false))
+                    }}
+                />
+            ) : (
+                <>
+                    <div className={styles.mainArea}>
+                        <SlideList presentation={presentation} />
+                        <Workspace
+                            previewBgColor={previewBgColor}
+                            previewTextColor={previewTextColor}
+                        />
+                    </div>
+                    <TextStylePanel
+                        presentation={presentation}
+                        selectedIds={selectedIds}
+                        onColorPreview={setPreviewTextColor}
+                    />
+                    <BackgroundPanel
+                        presentation={presentation}
+                        selectedIds={selectedIds}
+                        onColorPreview={setPreviewBgColor}
+                        onAddBackground={handleBackgroundClick}
+                        isUploadingPicture={isUploading}
+                    />
+                </>
+            )}
         </div>
     )
 }
