@@ -15,12 +15,16 @@ function usePicture() {
     const activeSlideId = useAppSelector(getActiveSlide)?.id
     const fileInputRef = useRef<HTMLInputElement>(null)
     const targetRef = useRef<PictureTarget>('object')
-    const uploadRef = useRef<AbortController | null>(null)
+    const uploadRef = useRef<{ isCancelled: boolean } | null>(null)
     const [isUploading, setIsUploading] = useState(false)
     const [uploadError, setUploadError] = useState<string | null>(null)
 
     useEffect(() => {
-        return () => uploadRef.current?.abort()
+        return () => {
+            if (uploadRef.current) {
+                uploadRef.current.isCancelled = true
+            }
+        }
     }, [])
 
     const openFileDialog = (target: PictureTarget) => {
@@ -50,15 +54,15 @@ function usePicture() {
             return
         }
 
-        const upload = new AbortController()
+        const upload = { isCancelled: false }
         uploadRef.current = upload
         setUploadError(null)
         setIsUploading(true)
 
         try {
-            const src = await uploadSlideImage(file, upload.signal)
+            const src = await uploadSlideImage(file)
 
-            if (upload.signal.aborted) {
+            if (upload.isCancelled) {
                 return
             }
 
@@ -73,7 +77,7 @@ function usePicture() {
                 }))
             }
         } catch (error) {
-            if (!upload.signal.aborted) {
+            if (!upload.isCancelled) {
                 setUploadError(
                     error instanceof Error && !(error instanceof ClientResponseError)
                         ? error.message
@@ -82,7 +86,7 @@ function usePicture() {
             }
         } finally {
             uploadRef.current = null
-            if (!upload.signal.aborted) {
+            if (!upload.isCancelled) {
                 setIsUploading(false)
             }
         }

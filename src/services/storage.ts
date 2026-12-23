@@ -2,8 +2,7 @@ import { getAuth, isAuthenticated } from './auth'
 import { pb } from './pocketbase'
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024
-
-async function uploadSlideImage(file: File, signal?: AbortSignal): Promise<string> {
+async function uploadSlideImage(file: File): Promise<string> {
     const user = getAuth()
 
     if (!user || !isAuthenticated()) {
@@ -24,7 +23,7 @@ async function uploadSlideImage(file: File, signal?: AbortSignal): Promise<strin
 
     const record = await pb.collection('slide_images').create<{ file: string }>(
         formData,
-        { requestKey: null, signal }
+        { requestKey: null }
     )
 
     return pb.files.getURL(record, record.file)
