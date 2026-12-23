@@ -6,11 +6,11 @@ import { createPresentation } from '../functions/presentation'
 import { addSlide } from '../functions/slide'
 import { generateId } from '../functions/common'
 import { getAuth } from '../services/auth'
-import { getPresentation } from '../services/presentation'
 import { readDraft } from '../services/presentationDraft'
 import { store } from '../store'
 import { useAppDispatch } from '../store/hooks'
 import { setPresentation } from '../store/slices/presentationSlice'
+import { fetchPresentation } from '../store/slices/serverSlice'
 import styles from './EditorPage.module.css'
 import { Toast } from '../components/Toast/Toast'
 
@@ -60,7 +60,7 @@ function EditorPage() {
                 if (draft) {
                     presentation = draft
                 } else if (id) {
-                    presentation = await getPresentation(id)
+                    presentation = await dispatch(fetchPresentation(id)).unwrap()
                 } else if (importedPresentation) {
                     presentation = importedPresentation
                 } else {

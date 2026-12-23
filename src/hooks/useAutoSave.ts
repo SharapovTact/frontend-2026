@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Presentation } from '../types/presentation'
 import { getAuth } from '../services/auth'
-import { savePresentation } from '../services/presentation'
 import { confirmDraft, writeDraft } from '../services/presentationDraft'
+import { useAppDispatch } from '../store/hooks'
+import { createPresentationAsync, savePresentationAsync } from '../store/slices/serverSlice'
 
 type SaveStatus = 'idle' | 'dirty' | 'saving' | 'saved' | 'error'
 
@@ -19,6 +20,7 @@ function useAutoSave({
     onSaved,
     delay = 2000,
 }: UseAutoSaveOptions) {
+    const dispatch = useAppDispatch()
     const userId = getAuth()?.id
     const initiallySaved = Boolean(presentation.id) && !restoredDraft
     const [status, setStatus] = useState<SaveStatus>(
@@ -60,7 +62,8 @@ function useAutoSave({
             setStatus('saving')
 
             try {
-                const savedPresentation = await savePresentation(snapshot)
+                const save = snapshot.id ? savePresentationAsync : createPresentationAsync
+                const savedPresentation = await dispatch(save(snapshot)).unwrap()
 
                 if (userId) {
                     const draft = lastDraftRef.current
@@ -105,7 +108,7 @@ function useAutoSave({
                 isSavingRef.current = false
             }
         }, wait)
-    }, [clearSaveTimer, delay, userId])
+    }, [clearSaveTimer, delay, dispatch, userId])
 
     useEffect(() => {
         const snapshot = JSON.stringify(presentation)

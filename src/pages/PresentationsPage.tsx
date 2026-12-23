@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { Presentation } from '../types/presentation'
-import { deletePresentation, getPresentations } from '../services/presentation'
 import { logout } from '../services/auth'
+import { useAppDispatch } from '../store/hooks'
+import { fetchPresentations, removePresentationAsync } from '../store/slices/serverSlice'
 import styles from './PresentationsPage.module.css'
 import { Toast } from '../components/Toast/Toast'
 import { ImportButton } from '../components/ImportButton/ImportButton'
@@ -10,6 +11,7 @@ import { ExportButton } from '../components/ExportButton/ExportButton'
 
 function PresentationsPage() {
     const navigate = useNavigate()
+    const dispatch = useAppDispatch()
 
     const [presentations, setPresentations] = useState<Presentation[]>([])
     const [isLoading, setIsLoading] = useState(true)
@@ -22,14 +24,14 @@ function PresentationsPage() {
         setError(null)
 
         try {
-            const loadedPresentations = await getPresentations()
+            const loadedPresentations = await dispatch(fetchPresentations()).unwrap()
             setPresentations(loadedPresentations)
         } catch {
             setError('Не удалось загрузить презентации')
         } finally {
             setIsLoading(false)
         }
-    }, [])
+    }, [dispatch])
 
     useEffect(() => {
         void loadPresentations()
@@ -43,7 +45,7 @@ function PresentationsPage() {
         }
 
         try {
-            await deletePresentation(id)
+            await dispatch(removePresentationAsync(id)).unwrap()
             setPresentations((currentPresentations) => {
                 return currentPresentations.filter((presentation) => {
                     return presentation.id !== id

@@ -1,6 +1,7 @@
 import { configureStore, type Middleware } from '@reduxjs/toolkit'
 import presentationReducer, { type PresentationState } from './slices/presentationSlice'
 import historyReducer, { clearHistory, pushHistory } from './slices/historySlice'
+import serverReducer from './slices/serverSlice'
 
 type MiddlewareState = {
     presentation: PresentationState
@@ -30,6 +31,7 @@ export const store = configureStore({
     reducer: {
         presentation: presentationReducer,
         history: historyReducer,
+        server: serverReducer,
     },
     middleware: (getDefaultMiddleware) => {
         return getDefaultMiddleware().concat(historyMiddleware)

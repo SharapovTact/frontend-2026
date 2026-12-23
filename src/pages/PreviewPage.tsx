@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import type { Presentation } from '../types/presentation'
-import { getPresentation } from '../services/presentation'
+import { useAppDispatch } from '../store/hooks'
+import { fetchPresentation } from '../store/slices/serverSlice'
 import { SlidePreview } from '../components/SlidePreview/SlidePreview'
 import styles from './PreviewPage.module.css'
 import { Toast } from '../components/Toast/Toast'
@@ -9,6 +10,7 @@ import { Toast } from '../components/Toast/Toast'
 function PreviewPage() {
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
+    const dispatch = useAppDispatch()
 
     const [presentation, setPresentation] = useState<Presentation | null>(null)
     const [currentSlideIndex, setCurrentSlideIndex] = useState(0)
@@ -28,7 +30,7 @@ function PreviewPage() {
             }
 
             try {
-                const loadedPresentation = await getPresentation(id)
+                const loadedPresentation = await dispatch(fetchPresentation(id)).unwrap()
                 if (!isCancelled) {
                     setPresentation(loadedPresentation)
                     setCurrentSlideIndex(0)
@@ -49,7 +51,7 @@ function PreviewPage() {
         return () => {
             isCancelled = true
         }
-    }, [id])
+    }, [id, dispatch])
 
     const goNext = useCallback(() => {
         if (!presentation || presentation.slides.length === 0) {
