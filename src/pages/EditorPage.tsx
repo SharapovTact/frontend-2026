@@ -5,7 +5,9 @@ import { App } from '../components/App/App'
 import { createPresentation } from '../functions/presentation'
 import { addSlide } from '../functions/slide'
 import { generateId } from '../functions/common'
+import { getAuth } from '../services/auth'
 import { getPresentation } from '../services/presentation'
+import { readDraft } from '../services/presentationDraft'
 import { store } from '../store'
 import { useAppDispatch } from '../store/hooks'
 import { setPresentation } from '../store/slices/presentationSlice'
@@ -22,6 +24,7 @@ function EditorPage() {
     const [showLoadingToast, setShowLoadingToast] = useState(true)
     const [showErrorToast, setShowErrorToast] = useState(true)
     const [error, setError] = useState<string | null>(null)
+    const [restoredDraft, setRestoredDraft] = useState(false)
 
     useEffect(() => {
         const previousId = previousIdRef.current
@@ -40,27 +43,33 @@ function EditorPage() {
             setError(null)
 
             try {
+                let importedPresentation: Presentation | undefined
+
+                if (!id) {
+                    const state = location.state as {
+                        importedPresentation?: Presentation
+                    } | null
+
+                    importedPresentation = state?.importedPresentation
+                }
+
+                const user = getAuth()
+                const draft = user && !importedPresentation ? readDraft(user.id, id ?? '') : null
                 let presentation: Presentation
 
-                if (id) {
+                if (draft) {
+                    presentation = draft
+                } else if (id) {
                     presentation = await getPresentation(id)
+                } else if (importedPresentation) {
+                    presentation = importedPresentation
                 } else {
-                    const importedPresentation = (
-                        location.state as { importedPresentation?: Presentation } | null
-                    )?.importedPresentation
-
-                    if (importedPresentation) {
-                        presentation = importedPresentation
-                    } else {
-                        presentation = createPresentation(
-                            'Новая презентация',
-                            ''
-                        )
-                        presentation = addSlide(presentation, generateId())
-                    }
+                    presentation = createPresentation('Новая презентация', '')
+                    presentation = addSlide(presentation, generateId())
                 }
 
                 if (!isCancelled) {
+                    setRestoredDraft(Boolean(draft))
                     dispatch(setPresentation(presentation))
                 }
             } catch {
@@ -116,7 +125,7 @@ function EditorPage() {
         )
     }
 
-    return <App />
+    return <App restoredDraft={restoredDraft} />
 }
 
 export { EditorPage }

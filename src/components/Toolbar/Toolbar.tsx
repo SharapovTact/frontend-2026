@@ -23,6 +23,7 @@ type ToastState = {
 
 type ToolbarProps = {
     presentation: Presentation
+    restoredDraft: boolean
     canUndo: boolean
     canRedo: boolean
     onUndo: () => void
@@ -32,6 +33,7 @@ type ToolbarProps = {
 }
 function Toolbar({
     presentation,
+    restoredDraft,
     canUndo,
     canRedo,
     onUndo,
@@ -56,6 +58,7 @@ function Toolbar({
 
     const { status, triggerSave } = useAutoSave({
         presentation,
+        restoredDraft,
         onSaved: handleSaved,
     })
 

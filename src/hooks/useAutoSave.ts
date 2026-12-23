@@ -1,30 +1,37 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Presentation } from '../types/presentation'
+import { getAuth } from '../services/auth'
 import { savePresentation } from '../services/presentation'
+import { confirmDraft, writeDraft } from '../services/presentationDraft'
 
 type SaveStatus = 'idle' | 'dirty' | 'saving' | 'saved' | 'error'
 
 type UseAutoSaveOptions = {
     presentation: Presentation
+    restoredDraft: boolean
     onSaved?: (presentation: Presentation) => void
     delay?: number
 }
 
 function useAutoSave({
     presentation,
+    restoredDraft,
     onSaved,
     delay = 2000,
 }: UseAutoSaveOptions) {
+    const userId = getAuth()?.id
+    const initiallySaved = Boolean(presentation.id) && !restoredDraft
     const [status, setStatus] = useState<SaveStatus>(
-        presentation.id ? 'idle' : 'dirty'
+        initiallySaved ? 'idle' : 'dirty'
     )
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
     const isSavingRef = useRef(false)
     const isMountedRef = useRef(false)
     const latestPresentationRef = useRef(presentation)
     const lastSavedSnapshotRef = useRef<string | null>(
-        presentation.id ? JSON.stringify(presentation) : null
+        initiallySaved ? JSON.stringify(presentation) : null
     )
+    const lastDraftRef = useRef<{ id: string; snapshot: string } | null>(null)
     const onSavedRef = useRef(onSaved)
 
     latestPresentationRef.current = presentation
@@ -54,6 +61,17 @@ function useAutoSave({
 
             try {
                 const savedPresentation = await savePresentation(snapshot)
+
+                if (userId) {
+                    const draft = lastDraftRef.current
+                    confirmDraft(
+                        userId,
+                        snapshot.id,
+                        JSON.stringify(snapshot),
+                        savedPresentation.id,
+                        draft?.id === snapshot.id ? draft.snapshot : undefined
+                    )
+                }
 
                 if (!isMountedRef.current) {
                     return
@@ -87,12 +105,26 @@ function useAutoSave({
                 isSavingRef.current = false
             }
         }, wait)
-    }, [clearSaveTimer, delay])
+    }, [clearSaveTimer, delay, userId])
 
     useEffect(() => {
         const snapshot = JSON.stringify(presentation)
+        const draft = lastDraftRef.current
+        const isSaved = snapshot === lastSavedSnapshotRef.current
 
-        if (snapshot === lastSavedSnapshotRef.current) {
+        if (isSaved && !isSavingRef.current) {
+            if (userId && draft?.id === presentation.id) {
+                confirmDraft(userId, draft.id, draft.snapshot)
+                lastDraftRef.current = null
+            }
+            return
+        }
+
+        if (userId && writeDraft(userId, presentation.id, snapshot)) {
+            lastDraftRef.current = { id: presentation.id, snapshot }
+        }
+
+        if (isSaved) {
             return
         }
 
@@ -102,7 +134,7 @@ function useAutoSave({
         scheduleSave()
 
         return clearSaveTimer
-    }, [presentation, scheduleSave, clearSaveTimer])
+    }, [presentation, scheduleSave, clearSaveTimer, userId])
 
     useEffect(() => {
         isMountedRef.current = true

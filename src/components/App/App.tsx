@@ -18,7 +18,7 @@ type TextColorPreview = {
     color: string
 } | null
 
-function App() {
+function App({ restoredDraft }: { restoredDraft: boolean }) {
     const dispatch = useAppDispatch()
     const presentation = useAppSelector(getPresentation)
     const isPreviewMode = useAppSelector(getIsPreviewMode)
@@ -46,6 +46,7 @@ function App() {
             <div hidden={isPreviewMode}>
                 <Toolbar
                     presentation={presentation}
+                    restoredDraft={restoredDraft}
                     canUndo={canUndo}
                     canRedo={canRedo}
                     onUndo={onUndo}
