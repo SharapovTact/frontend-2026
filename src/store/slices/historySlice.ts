@@ -6,6 +6,7 @@ export interface HistoryState {
     future: Presentation[]
     canUndo: boolean
     canRedo: boolean
+    lastSavedPresentation: Presentation | null
 }
 
 const initialState: HistoryState = {
@@ -13,12 +14,17 @@ const initialState: HistoryState = {
     future: [],
     canUndo: false,
     canRedo: false,
+    lastSavedPresentation: null,
 }
 
 const historySlice = createSlice({
     name: 'history',
     initialState,
     reducers: {
+        setLastSavedPresentation: (state, action: PayloadAction<Presentation>) => {
+            state.lastSavedPresentation = action.payload
+        },
+
         pushHistory: (state, action: PayloadAction<Presentation>) => {
             state.past = [...state.past, action.payload]
             state.future = []
@@ -51,11 +57,13 @@ const historySlice = createSlice({
             state.future = []
             state.canUndo = false
             state.canRedo = false
+            state.lastSavedPresentation = null
         },
     },
 })
 
 export const {
+    setLastSavedPresentation,
     pushHistory,
     undo,
     redo,

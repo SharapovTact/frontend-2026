@@ -3,6 +3,7 @@ import type { Presentation } from '../types/presentation'
 import { getAuth } from '../services/auth'
 import { confirmDraft, writeDraft } from '../services/presentationDraft'
 import { useAppDispatch } from '../store/hooks'
+import { setLastSavedPresentation } from '../store/slices/historySlice'
 import { createPresentationAsync, savePresentationAsync } from '../store/slices/serverSlice'
 
 type SaveStatus = 'idle' | 'dirty' | 'saving' | 'saved' | 'error'
@@ -80,10 +81,12 @@ function useAutoSave({
                     return
                 }
 
-                lastSavedSnapshotRef.current = JSON.stringify({
+                const confirmedPresentation = {
                     ...snapshot,
                     id: savedPresentation.id,
-                })
+                }
+                lastSavedSnapshotRef.current = JSON.stringify(confirmedPresentation)
+                dispatch(setLastSavedPresentation(confirmedPresentation))
                 onSavedRef.current?.(savedPresentation)
 
                 const latestSnapshot = JSON.stringify({

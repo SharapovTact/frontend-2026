@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import type { Presentation } from '../types/presentation'
 import { logout } from '../services/auth'
 import { useAppDispatch } from '../store/hooks'
+import { clearHistory } from '../store/slices/historySlice'
 import { fetchPresentations, removePresentationAsync } from '../store/slices/serverSlice'
 import styles from './PresentationsPage.module.css'
 import { Toast } from '../components/Toast/Toast'
@@ -46,6 +47,7 @@ function PresentationsPage() {
 
         try {
             await dispatch(removePresentationAsync(id)).unwrap()
+            dispatch(clearHistory())
             setPresentations((currentPresentations) => {
                 return currentPresentations.filter((presentation) => {
                     return presentation.id !== id
