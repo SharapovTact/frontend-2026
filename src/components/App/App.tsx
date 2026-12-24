@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import styles from './App.module.css'
 import { useAppDispatch, useAppSelector } from '../../store/hooks'
 import { setPreviewMode } from '../../store/slices/presentationSlice'
@@ -12,6 +12,7 @@ import { BackgroundPanel } from '../BackgroundPanel/BackgroundPanel'
 import { useHistoryUI } from '../Hooks/useHistoryUI'
 import { usePicture } from '../Hooks/usePicture'
 import { Toast } from '../Toast/Toast'
+import { saveActiveSlide } from '../../services/activeSlide'
 
 type TextColorPreview = {
     objectId: string
@@ -21,6 +22,8 @@ type TextColorPreview = {
 function App({ restoredDraft }: { restoredDraft: boolean }) {
     const dispatch = useAppDispatch()
     const presentation = useAppSelector(getPresentation)
+    const activeSlideId = useAppSelector((state) => state.presentation.activeSlideId)
+    const presentationId = presentation?.id
     const isPreviewMode = useAppSelector(getIsPreviewMode)
     const selectedIds = useAppSelector(getSelectedObjectIds)
 
@@ -36,6 +39,12 @@ function App({ restoredDraft }: { restoredDraft: boolean }) {
     } = usePicture()
     const [previewBgColor, setPreviewBgColor] = useState<string | null>(null)
     const [previewTextColor, setPreviewTextColor] = useState<TextColorPreview>(null)
+
+    useEffect(() => {
+        if (presentationId && activeSlideId) {
+            saveActiveSlide(presentationId, activeSlideId)
+        }
+    }, [presentationId, activeSlideId])
 
     if (!presentation) {
         return <div>Загрузка...</div>

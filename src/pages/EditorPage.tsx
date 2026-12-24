@@ -6,10 +6,11 @@ import { createPresentation } from '../functions/presentation'
 import { addSlide } from '../functions/slide'
 import { generateId } from '../functions/common'
 import { getAuth } from '../services/auth'
+import { getSavedActiveSlide } from '../services/activeSlide'
 import { readDraft } from '../services/presentationDraft'
 import { store } from '../store'
 import { useAppDispatch } from '../store/hooks'
-import { setPresentation } from '../store/slices/presentationSlice'
+import { setActiveSlide, setPresentation } from '../store/slices/presentationSlice'
 import { fetchPresentation } from '../store/slices/serverSlice'
 import styles from './EditorPage.module.css'
 import { Toast } from '../components/Toast/Toast'
@@ -69,8 +70,12 @@ function EditorPage() {
                 }
 
                 if (!isCancelled) {
+                    const activeSlide = getSavedActiveSlide(presentation)
                     setRestoredDraft(Boolean(draft))
                     dispatch(setPresentation(presentation))
+                    if (activeSlide) {
+                        dispatch(setActiveSlide(activeSlide.id))
+                    }
                 }
             } catch {
                 if (!isCancelled) {

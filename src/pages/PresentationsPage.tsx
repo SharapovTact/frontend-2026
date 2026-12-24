@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { Presentation } from '../types/presentation'
 import { logout } from '../services/auth'
+import { getSavedActiveSlide } from '../services/activeSlide'
 import { useAppDispatch } from '../store/hooks'
 import { clearHistory } from '../store/slices/historySlice'
 import { fetchPresentations, removePresentationAsync } from '../store/slices/serverSlice'
@@ -9,6 +10,7 @@ import styles from './PresentationsPage.module.css'
 import { Toast } from '../components/Toast/Toast'
 import { ImportButton } from '../components/ImportButton/ImportButton'
 import { ExportButton } from '../components/ExportButton/ExportButton'
+import { SlidePreview } from '../components/SlidePreview/SlidePreview'
 
 function PresentationsPage() {
     const navigate = useNavigate()
@@ -120,34 +122,43 @@ function PresentationsPage() {
                     <div className={styles.empty}>Презентаций пока нет</div>
                 ) : (
                     <ul className={styles.grid}>
-                        {presentations.map((presentation) => (
-                            <li className={styles.card} key={presentation.id}>
-                                <Link
-                                    className={styles.presentationLink}
-                                    to={`/editor/${presentation.id}`}
-                                >
-                                    {presentation.name}
-                                </Link>
-                                <div className={styles.cardActions}>
+                        {presentations.map((presentation) => {
+                            const activeSlide = getSavedActiveSlide(presentation)
+
+                            return (
+                                <li className={styles.card} key={presentation.id}>
                                     <Link
-                                        className={styles.secondaryButton}
-                                        to={`/view/${presentation.id}`}
+                                        className={styles.presentationLink}
+                                        to={`/editor/${presentation.id}`}
                                     >
-                                        Просмотр
+                                        {presentation.name}
                                     </Link>
-                                    <ExportButton presentation={presentation} />
-                                    <button
-                                        className={styles.dangerButton}
-                                        type="button"
-                                        onClick={() => {
-                                            void handleDelete(presentation.id)
-                                        }}
-                                    >
-                                        Удалить
-                                    </button>
-                                </div>
-                            </li>
-                        ))}
+                                    {activeSlide && (
+                                        <div className={styles.slidePreview}>
+                                            <SlidePreview slide={activeSlide} />
+                                        </div>
+                                    )}
+                                    <div className={styles.cardActions}>
+                                        <Link
+                                            className={styles.secondaryButton}
+                                            to={`/view/${presentation.id}`}
+                                        >
+                                            Просмотр
+                                        </Link>
+                                        <ExportButton presentation={presentation} />
+                                        <button
+                                            className={styles.dangerButton}
+                                            type="button"
+                                            onClick={() => {
+                                                void handleDelete(presentation.id)
+                                            }}
+                                        >
+                                            Удалить
+                                        </button>
+                                    </div>
+                                </li>
+                            )
+                        })}
                     </ul>
                 )}
             </section>
