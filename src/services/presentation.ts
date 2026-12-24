@@ -1,6 +1,7 @@
 import type { Presentation } from '../types/presentation'
 import { pb } from './pocketbase'
 import { PresentationSchema } from '../schemas/presentation'
+import { clearSavedActiveSlide } from './activeSlide'
 
 type PresentationRecord = {
     id: string
@@ -75,6 +76,7 @@ async function savePresentation(presentation: Presentation): Promise<Presentatio
 
 async function deletePresentation(id: string): Promise<void> {
     await pb.collection('presentations').delete(id)
+    clearSavedActiveSlide(id)
 }
 
 async function uploadThumbnail(presentationId: string, file: File): Promise<string> {

@@ -25,4 +25,12 @@ function saveActiveSlide(presentationId: string, slideId: string) {
     }
 }
 
-export { getSavedActiveSlide, saveActiveSlide }
+function clearSavedActiveSlide(presentationId: string) {
+    try {
+        localStorage.removeItem(getActiveSlideKey(presentationId))
+    } catch {
+        return
+    }
+}
+
+export { getSavedActiveSlide, saveActiveSlide, clearSavedActiveSlide }
